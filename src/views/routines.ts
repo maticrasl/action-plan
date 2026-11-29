@@ -23,7 +23,7 @@ import type { Routine } from '../core/routines/schedule';
 import { save } from '../store/plans';
 import { $, esc, linkTag, noteTag, progressBar, waitsForTag } from '../ui/dom';
 import { addEntry, dropRoutineEntries, improvedStates } from '../core/cumulative';
-import { keptDay, makesUp, periodProgress, routineStreak, routineToday, type TodayAsk } from '../core/routines/keeping';
+import { keptDay, makesUp, notDueYet, periodProgress, routineStreak, routineToday, type TodayAsk } from '../core/routines/keeping';
 import {
   addDays,
   daysBetween,
@@ -235,8 +235,8 @@ export function routineCard(a: Routine) {
   const when =
     a.dueDate && a.dueDate < now
       ? `<span class="tag">${t('rt.ended')}</span>`
-      : routineStart(a) > now
-        ? `<span class="tag">${t('rt.starts', { date: fmtRel(routineStart(a)) })}</span>`
+      : notDueYet(a, now)
+        ? `<span class="tag">${t('rt.starts', { date: fmtRel(routineStart(a) > now ? routineStart(a) : nextDueDay(a, now) || routineStart(a)) })}</span>`
         : '';
   return `<article class="card glass activity routine st-${st}" data-open="${a.id}" data-ctx-item="${a.id}">
     <div class="card-head"><h3>${esc(a.title)}</h3><span class="tag rt-sched" title="${esc(scheduleText(a))}">${esc(shortSchedule(a))}</span></div>

@@ -9,6 +9,7 @@ import {
   madeUpDays,
   missedDays,
   periodProgress,
+  notDueYet,
   routineState,
   routineStreak,
   routineToday,
@@ -228,6 +229,32 @@ describe('periods, streaks, consistency and states', () => {
     expect(routineState(monThu)).toBe('doing');
   });
 
+  test('grey in a period with nothing due; green when ticked ahead; blocked before the first due day', () => {
+    // Every other Monday, from 2 November: the week of the 9th asks for nothing.
+    const fortnight = routine({ every: 2, unit: 'week', days: [0] }, { startDate: MON });
+    onDay('2026-11-11');
+    expect(routineState(fortnight)).toBe('todo');
+    onDay('2026-11-16');
+    expect(routineState(fortnight)).toBe('doing');
+    // Mondays and Thursdays from Tuesday, made up on any day: Tuesday's tick meets the week.
+    const ahead = routine(
+      { every: 1, unit: 'week', days: [0, 3], makeUp: true },
+      { startDate: TUE, checkins: ticks(TUE) },
+    );
+    onDay(TUE);
+    expect([routineState(ahead), notDueYet(ahead, TUE)]).toEqual(['done', true]);
+    // Waiting for an unfinished activity: blocked from its start, not grey.
+    setDb({
+      ...emptyDb(),
+      activities: [{ id: 'w', title: 'w', status: 'todo' }],
+      relations: [{ id: 'x', from: 'b', to: 'w', type: 'depends' }],
+    } as never);
+    const blocked = routine({ every: 1, unit: 'week', days: [0, 3] }, { id: 'b', startDate: TUE });
+    expect(routineState(blocked)).toBe('blocked');
+    // No due day at all (data the form refuses): grey, and the scan stops at today.
+    expect(routineState(routine({ every: 1, unit: 'week', days: [] }, { startDate: '2000-01-01' }))).toBe('todo');
+  });
+
   test('monthly on the last day: a streak of month ends, one due this month', () => {
     onDay('2026-11-16');
     const r = routine({ every: 1, unit: 'month', on: 'lastDay' }, { startDate: '2026-07-19' });
@@ -252,6 +279,14 @@ describe('routines in order of urgency', () => {
       routine({ days: [0, 1, 2, 3, 4, 5, 6] }, { ...start, id: 'ended', dueDate: '2026-10-20' }),
       routine({ days: [0, 1, 2, 3, 4, 5, 6] }, { ...start, id: 'late' }),
     ];
-    expect([...rs].sort(byUrgency).map(r => r.id)).toEqual(['late', 'today', 'thu', 'fri', 'met', 'notStarted', 'ended']);
+    expect([...rs].sort(byUrgency).map(r => r.id)).toEqual([
+      'late',
+      'today',
+      'thu',
+      'fri',
+      'met',
+      'notStarted',
+      'ended',
+    ]);
   });
 });

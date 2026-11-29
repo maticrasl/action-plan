@@ -73,15 +73,25 @@ export function periodProgress(a: Routine, iso: ISODate = today()): PeriodProgre
   return { from, to, done, target: times, met: done >= times };
 }
 
-// Gray (todo) only until the first day a tick is due; from then on due, done or late (the owner's rule, Q-017).
+// Whether no day has asked for a tick yet: before the start, or for set days before the first due day.
+// The scan stops at `now` (and almost always at the first due day, soon after the start).
+export function notDueYet(a: Routine, now: ISODate = today()): boolean {
+  const start = routineStart(a);
+  if (start > now || isFlexible(a)) return start > now;
+  for (let d = start; d <= now && runsOn(a, d); d = addDays(d, 1)) if (isDueDay(a, d)) return false;
+  return true;
+}
+
+// Grey (todo) until the first day a tick is due and in a period that asks for none (every other week);
+// otherwise due, done or late (the owner's rule, Q-017).
 export function routineState(a: Routine): NodeState {
   const now = today();
   if (a.dueDate && a.dueDate < now) return 'done';
-  const first = isFlexible(a) ? routineStart(a) : nextDueDay(a, routineStart(a));
-  if (!first || first > now) return 'todo';
+  if (routineStart(a) > now) return 'todo';
   if (blockers(a).length) return 'blocked';
   const p = periodProgress(a, now);
   if (p.met) return 'done';
+  if (!p.target || notDueYet(a, now)) return 'todo';
   // Late from the day it fell behind until it is ticked again: a tick after missed days puts it
   // back on track, however many were missed.
   const behind = behindSince(a, p, now);

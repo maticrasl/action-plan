@@ -255,7 +255,6 @@
   font-size: 12px;
   color: var(--ink-3);
   cursor: help;
-  pointer-events: auto;
 }
 .tl-group .tl-bar-label {
   font-size: 13px;
