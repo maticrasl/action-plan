@@ -11,7 +11,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => app.close());
 
-const paneTop = (page: import('@playwright/test').Page) =>
+const pageScroll = (page: import('@playwright/test').Page) =>
   page.evaluate(() => scrollY);
 
 test('the wheel over a dialog leaves the page where it was, at its ends and when it does not scroll', async ({
@@ -35,9 +35,9 @@ test('the wheel over a dialog leaves the page where it was, at its ends and when
     await page.mouse.wheel(0, 400);
     await page.waitForTimeout(60);
   }
-  expect(await paneTop(page), 'a dialog that does not scroll').toBe(300);
+  expect(await pageScroll(page), 'a dialog that does not scroll').toBe(300);
   await page.keyboard.press('Escape');
-  expect(await paneTop(page), 'the page keeps its place').toBe(300);
+  expect(await pageScroll(page), 'the page keeps its place').toBe(300);
 
   // The item form, which scrolls at this height: past its end.
   await page.evaluate(() => (document.querySelector('#addBtn') as HTMLElement).click()); // a real click would scroll to it
@@ -46,5 +46,5 @@ test('the wheel over a dialog leaves the page where it was, at its ends and when
     await page.mouse.wheel(0, 400);
     await page.waitForTimeout(60);
   }
-  expect(await paneTop(page), 'a dialog scrolled past its end').toBe(300);
+  expect(await pageScroll(page), 'a dialog scrolled past its end').toBe(300);
 });
