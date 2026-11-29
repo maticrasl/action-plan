@@ -344,7 +344,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
 <li><strong>Opravljenih aktivnosti</strong> – delež opravljenih aktivnosti cilja.</li>
 <li><strong>Izvajanje rutin</strong> – kako redno izvajate rutine, povezane s ciljem.</li>
 </ul>
-<p><strong>Obdržati v razponu</strong> (»Vrsta cilja«) je za rezultate, ki potrebujejo vzdrževanje: težo, stanje na računu, mejo porabe. Vpišite »Najmanj«, »Največ« ali oboje. Cilj nato pokaže, kolikšen del časa ste bili v razponu, in opozori, ko je zadnja vrednost zunaj.</p>
+<p><strong>Obdržati v razponu</strong> (»Vrsta cilja«) je za rezultate, ki potrebujejo vzdrževanje: težo, stanje na računu, mejo porabe. Na voljo je, ko je »Napredek iz« nastavljen na meritve. Vpišite »Najmanj«, »Največ« ali oboje. Cilj nato pokaže, kolikšen del časa ste bili v razponu, in opozori, ko je zadnja vrednost zunaj.</p>
 <p>Cilj je lahko <strong>del</strong> večjega cilja (podcilj), je lahko <strong>odvisen od</strong> drugega cilja in lahko <strong>služi</strong> vizijam. »Stanje« ga nastavi na Aktiven, Zaustavljen ali Dosežen; ko cilj doseže ciljno vrednost, vas aplikacija vpraša, ali ga označite kot doseženega. <strong>Kategorija</strong> (Zdravje, Finance …) vam omogoča, da cilje filtrirate z oznakami nad seznamom. Pridržite cilj ali ga kliknite z desno tipko za več: dodajte podcilj ali aktivnost zanj, prikažite ga na Zemljevidu ali Časovnici.</p>
 <p>Zapiski na koncu obrazca hranijo datirane opombe; pridržite kartico in izberite »Dodaj zapisek«, da hitro zapišete enega.</p>`,
     action: { do: 'add-goal', label: 'Dodaj cilj' },

@@ -269,4 +269,28 @@ suite(async () => {
     deletePlan(plans.current);
     return `px=${px}`;
   });
+
+  await step('timeline: the item name beside a short bar does not cover its grips', async () => {
+    fresh('Grip under name');
+    const now = today();
+    const a = mk('activity', { title: 'A long activity name beside its bar', startDate: addDays(now, 22), dueDate: addDays(now, 22) });
+    save();
+    ui.tlPx = TL.ZOOM.week;
+    setView('timeline');
+    ui.mapSelected = ui.tlDates = a.id;
+    render();
+    const grips = [...$$(`[data-tl-node="${a.id}"] .tl-grip`)];
+    eq(grips.length, 2, 'two grips');
+    // Near the view's right edge the name sticks inside the view, over the bar's end.
+    const scroll = $('.tl-scroll'),
+      bar = $(`[data-tl-node="${a.id}"] .tl-bar`);
+    scroll.scrollLeft = bar.offsetLeft + bar.offsetWidth + 20 - scroll.clientWidth;
+    await new Promise(r => setTimeout(r, 20));
+    for (const g of grips) {
+      const r = g.getBoundingClientRect();
+      for (let x = Math.ceil(r.left) + 1; x < r.right - 1; x += 2)
+        eq(document.elementFromPoint(x, r.top + r.height / 2), g, `${g.dataset.tlEdge} grip at x=${x}`);
+    }
+    deletePlan(plans.current);
+  });
 });

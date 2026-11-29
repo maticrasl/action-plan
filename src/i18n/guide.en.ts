@@ -344,7 +344,7 @@ export const guideEn = [
 <li><strong>Activities done</strong> – the share of the goal’s activities that are done.</li>
 <li><strong>Routines kept</strong> – how steadily you keep the routines linked to the goal.</li>
 </ul>
-<p><strong>Keep within a range</strong> (“Kind of goal”) is for results that need upkeep: a weight, a balance, a limit on spending. Give “At least”, “At most” or both. The goal then shows how much of the time you were in range and warns when the latest value is outside.</p>
+<p><strong>Keep within a range</strong> (“Kind of goal”) is for results that need upkeep: a weight, a balance, a limit on spending. It is offered when “Progress from” is a measurement. Give “At least”, “At most” or both. The goal then shows how much of the time you were in range and warns when the latest value is outside.</p>
 <p>A goal can be <strong>part of</strong> a bigger goal (a sub-goal), can <strong>depend on</strong> another goal, and can <strong>serve</strong> visions. “Status” sets it to Active, Paused or Achieved; when a goal reaches its target the app asks whether to mark it achieved. A <strong>category</strong> (Health, Finance…) lets you filter goals with the chips above the list. Long-press or right-click a goal for more: add a sub-goal, add an activity for it, show it on the Map or the Timeline.</p>
 <p>Notes at the end of the form keep dated remarks; long-press the card and choose “Add a note” to write one quickly.</p>`,
     action: { do: 'add-goal', label: 'Add a goal' },

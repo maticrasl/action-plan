@@ -13,7 +13,7 @@ import { checklist } from './picker';
 import { field, num, select, type FormVals, type New } from './form';
 import type { Goal } from '../../core/model';
 
-// The choice above "Progress from".
+// The choice at the top of the measurement fields: only a measured goal can be kept in a range.
 export const kindField = (g: New<Goal>) =>
   field(
     'goalKind',
@@ -34,14 +34,13 @@ export const keepRoutines = (g: New<Goal>) => {
   return list.length ? checklist('keepRoutines', t('f.keepRoutines'), 'activity', list, []) : '';
 };
 
-// The form's answers as a goal: a keep goal carries its range and is always measured.
+// The form's answers as a goal: a keep goal carries its range; only a measured goal can be one.
 export function formGoal(v: FormVals): Goal {
   const g = { ...v } as unknown as Goal;
-  if (v.goalKind !== 'keep') return g;
+  if (v.goalKind !== 'keep' || v.progress !== 'measure') return g;
   g.keep = {};
   if (isNum(v.keepMin)) g.keep.min = Number(v.keepMin);
   if (isNum(v.keepMax)) g.keep.max = Number(v.keepMax);
-  g.progress = 'measure';
   return g;
 }
 
@@ -56,15 +55,14 @@ export function keepTotalErr(g: Goal, v: FormVals): string | undefined {
 }
 
 // Shows the fields of the chosen kind; the hidden ones keep their values until Save.
-export function updateKindFields(): boolean {
-  const keep = $<HTMLSelectElement>('#f-goalKind').value === 'keep';
-  $('[data-field="progress"]').hidden = keep;
+export function updateKindFields() {
+  const keep =
+    $<HTMLSelectElement>('#f-goalKind').value === 'keep' && $<HTMLSelectElement>('#f-progress').value === 'measure';
   $('#reachFields').hidden = keep;
   $('#keepFields').hidden = !keep;
   const deadline = $('[data-field="deadline"]');
   deadline.querySelector('label')!.textContent = t(keep ? 'f.until' : 'f.deadline');
   deadline.querySelector<HTMLElement>('.hint')!.hidden = !keep;
-  return keep;
 }
 
 // A new keep goal filled in from a reached one: the same measurement, the old target as its limit.

@@ -16,6 +16,15 @@
 .modal[open] {
   animation: rise 0.18s ease-out;
 }
+/* The wheel over an open dialog (at its ends, or one that does not scroll) must not scroll the page behind. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+/* A dialog without a form: head and foot stay, the body between them scrolls (as `.modal form` does). */
+.modal[open]:has(> .modal-body) {
+  display: flex;
+  flex-direction: column;
+}
 @keyframes rise {
   from {
     opacity: 0;
