@@ -122,7 +122,7 @@ describe('the late rule: late only until ticked again', () => {
     onDay(THU);
     expect(routineState(monThu)).toBe('late');
     monThu.checkins![TUE] = 1;
-    expect(routineState(monThu)).toBe('todo');
+    expect(routineState(monThu)).toBe('doing');
   });
 
   test('flexible: behind once the days left cannot reach the target; a tick after that clears it', () => {
@@ -208,6 +208,24 @@ describe('periods, streaks, consistency and states', () => {
       true,
       false,
     ]);
+  });
+  test('gray only until the first day a tick is due; then due (yellow), done or late, never gray', () => {
+    // Mondays and Thursdays, from Tuesday: nothing is due until Thursday.
+    const monThu = routine({ every: 1, unit: 'week', days: [0, 3] }, { startDate: TUE });
+    const weekly = routine({ times: 2, per: 'week' }, { startDate: TUE });
+    onDay(WED);
+    expect([routineState(monThu), routineState(weekly)]).toEqual(['todo', 'doing']);
+    onDay(THU);
+    expect(routineState(monThu)).toBe('doing');
+    monThu.checkins![THU] = 1;
+    expect(routineState(monThu)).toBe('done');
+    onDay('2026-11-10'); // the next Tuesday: Monday was missed
+    expect(routineState(monThu)).toBe('late');
+    onDay('2026-11-12');
+    monThu.checkins!['2026-11-12'] = 1;
+    expect(routineState(monThu)).toBe('doing'); // back on track, but the week's two ticks are out of reach
+    onDay('2026-11-16'); // a new week, Monday not yet ticked
+    expect(routineState(monThu)).toBe('doing');
   });
 
   test('monthly on the last day: a streak of month ends, one due this month', () => {

@@ -10,10 +10,21 @@ suite(async () => {
     save();
     openForm('goal');
     $('#f-title').value = 'Keep weight at or under 75 kg';
+    const progressBy = by => {
+      $('#f-progress').value = by;
+      $('#f-progress').dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const kindShown = () => !$('#f-goalKind').closest('[hidden]');
+    progressBy('activities');
+    assert(!kindShown(), 'no kind of goal while progress comes from activities');
+    progressBy('routines');
+    assert(!kindShown(), 'nor from routines');
+    progressBy('measure');
+    assert(kindShown(), 'only for a measurement');
     $('#f-goalKind').value = 'keep';
     $('#f-goalKind').dispatchEvent(new Event('change', { bubbles: true }));
     assert($('#reachFields').hidden && !$('#keepFields').hidden, 'At least and At most in place of the target');
-    assert($('[data-field="progress"]').hidden, '"Progress from" is hidden');
+    assert(!$('[data-field="progress"]').closest('[hidden]'), '"Progress from" stays');
     eq($('[data-field="deadline"] label').textContent, t('f.until'), 'the deadline becomes Until');
     $('#f-measuredBy').value = s.id;
     $('#f-measuredBy').dispatchEvent(new Event('change', { bubbles: true }));
@@ -53,6 +64,15 @@ suite(async () => {
     $('#f-target').value = '70';
     submitForm();
     eq([g.keep, g.target], [undefined, '70'], 'switched back to a target');
+    // Chosen Keep, then progress from activities: the hidden choice is not a keep goal.
+    openForm('goal', g.id);
+    $('#f-goalKind').value = 'keep';
+    $('#f-goalKind').dispatchEvent(new Event('change', { bubbles: true }));
+    $('#f-keepMax').value = '75';
+    $('#f-progress').value = 'activities';
+    $('#f-progress').dispatchEvent(new Event('change', { bubbles: true }));
+    submitForm();
+    eq([g.keep, g.progress], [undefined, 'activities'], 'by activities: no range kept');
     deletePlan(plans.current);
   });
 

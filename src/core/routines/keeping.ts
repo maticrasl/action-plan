@@ -73,10 +73,12 @@ export function periodProgress(a: Routine, iso: ISODate = today()): PeriodProgre
   return { from, to, done, target: times, met: done >= times };
 }
 
+// Gray (todo) only until the first day a tick is due; from then on due, done or late (the owner's rule, Q-017).
 export function routineState(a: Routine): NodeState {
   const now = today();
   if (a.dueDate && a.dueDate < now) return 'done';
-  if (routineStart(a) > now) return 'todo';
+  const first = isFlexible(a) ? routineStart(a) : nextDueDay(a, routineStart(a));
+  if (!first || first > now) return 'todo';
   if (blockers(a).length) return 'blocked';
   const p = periodProgress(a, now);
   if (p.met) return 'done';
@@ -84,7 +86,7 @@ export function routineState(a: Routine): NodeState {
   // back on track, however many were missed.
   const behind = behindSince(a, p, now);
   if (behind && !daysBetween(behind, now).some(d => checkedOn(a, d))) return 'late';
-  return p.done ? 'doing' : 'todo';
+  return 'doing';
 }
 
 // The day in this period from which a routine is behind, or '': a fixed routine's last missed due

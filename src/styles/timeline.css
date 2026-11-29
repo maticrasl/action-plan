@@ -255,6 +255,7 @@
   font-size: 12px;
   color: var(--ink-3);
   cursor: help;
+  pointer-events: auto;
 }
 .tl-group .tl-bar-label {
   font-size: 13px;
@@ -481,14 +482,16 @@
   font-weight: 400;
   color: var(--ink-2);
   white-space: nowrap;
+  /* The name sticks at the view's edges, over the bar's grips: presses go through to them. */
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .tl-at {
   flex: none;
 }
-/* Over its bar: the bar takes the presses, so it can still be dragged. */
 .tl-bar-label.in {
   color: var(--ink);
-  pointer-events: none;
 }
 .tl-row.goal .tl-title {
   font-weight: 600;

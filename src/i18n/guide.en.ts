@@ -344,7 +344,7 @@ export const guideEn = [
 <li><strong>Activities done</strong> – the share of the goal’s activities that are done.</li>
 <li><strong>Routines kept</strong> – how steadily you keep the routines linked to the goal.</li>
 </ul>
-<p><strong>Keep within a range</strong> (“Kind of goal”) is for results that need upkeep: a weight, a balance, a limit on spending. Give “At least”, “At most” or both. The goal then shows how much of the time you were in range and warns when the latest value is outside.</p>
+<p><strong>Keep within a range</strong> (“Kind of goal”) is for results that need upkeep: a weight, a balance, a limit on spending. It is offered when “Progress from” is a measurement. Give “At least”, “At most” or both. The goal then shows how much of the time you were in range and warns when the latest value is outside.</p>
 <p>A goal can be <strong>part of</strong> a bigger goal (a sub-goal), can <strong>depend on</strong> another goal, and can <strong>serve</strong> visions. “Status” sets it to Active, Paused or Achieved; when a goal reaches its target the app asks whether to mark it achieved. A <strong>category</strong> (Health, Finance…) lets you filter goals with the chips above the list. Long-press or right-click a goal for more: add a sub-goal, add an activity for it, show it on the Map or the Timeline.</p>
 <p>Notes at the end of the form keep dated remarks; long-press the card and choose “Add a note” to write one quickly.</p>`,
     action: { do: 'add-goal', label: 'Add a goal' },
@@ -386,6 +386,7 @@ export const guideEn = [
     title: 'Routines',
     body: `<p>A routine is an activity that repeats. Under “Repeats” choose a number of times per week or month, specific days, or “Custom…” for every few days, weeks, months or years, a day of the month, or a weekday such as the second Friday. “Ends” sets a last day or a number of times.</p>
 <p>Tick a routine on its <strong>week strip</strong>, in Activities or on the Overview. Days outlined in blue are due; grey hatched days were missed; today is ringed. The arrows beside the strip go to earlier weeks, so you can tick what you forgot. The green tag is your streak.</p>
+<p>A routine’s colour: grey until the first day it is due, then yellow while this period still needs a tick, green once it is ticked, red when it is late.</p>
 <p>A routine is late only until you tick it again. With <strong>“A missed day can be made up on another day”</strong> switched on, a tick on any other day stands in for a missed one.</p>
 <p>In Activities the most urgent routines come first: late ones, then those due today, then the rest by the next day they are due. Routines already done for this period, and those not running, come last.</p>
 <p>A <strong>routine list</strong> is a checklist that starts afresh each time, such as a morning routine; ticking its last item ticks the day.</p>

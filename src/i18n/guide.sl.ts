@@ -344,7 +344,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
 <li><strong>Opravljenih aktivnosti</strong> – delež opravljenih aktivnosti cilja.</li>
 <li><strong>Izvajanje rutin</strong> – kako redno izvajate rutine, povezane s ciljem.</li>
 </ul>
-<p><strong>Obdržati v razponu</strong> (»Vrsta cilja«) je za rezultate, ki potrebujejo vzdrževanje: težo, stanje na računu, mejo porabe. Vpišite »Najmanj«, »Največ« ali oboje. Cilj nato pokaže, kolikšen del časa ste bili v razponu, in opozori, ko je zadnja vrednost zunaj.</p>
+<p><strong>Obdržati v razponu</strong> (»Vrsta cilja«) je za rezultate, ki potrebujejo vzdrževanje: težo, stanje na računu, mejo porabe. Na voljo je, ko je »Napredek iz« nastavljen na meritve. Vpišite »Najmanj«, »Največ« ali oboje. Cilj nato pokaže, kolikšen del časa ste bili v razponu, in opozori, ko je zadnja vrednost zunaj.</p>
 <p>Cilj je lahko <strong>del</strong> večjega cilja (podcilj), je lahko <strong>odvisen od</strong> drugega cilja in lahko <strong>služi</strong> vizijam. »Stanje« ga nastavi na Aktiven, Zaustavljen ali Dosežen; ko cilj doseže ciljno vrednost, vas aplikacija vpraša, ali ga označite kot doseženega. <strong>Kategorija</strong> (Zdravje, Finance …) vam omogoča, da cilje filtrirate z oznakami nad seznamom. Pridržite cilj ali ga kliknite z desno tipko za več: dodajte podcilj ali aktivnost zanj, prikažite ga na Zemljevidu ali Časovnici.</p>
 <p>Zapiski na koncu obrazca hranijo datirane opombe; pridržite kartico in izberite »Dodaj zapisek«, da hitro zapišete enega.</p>`,
     action: { do: 'add-goal', label: 'Dodaj cilj' },
@@ -386,6 +386,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
     title: 'Rutine',
     body: `<p>Rutina je aktivnost, ki se ponavlja. Pri »Ponavljanje« izberite število ponovitev na teden ali mesec, določene dni ali »Po meri …« za vsakih nekaj dni, tednov, mesecev ali let, dan v mesecu ali dan v tednu, na primer drugi petek. »Konec« določi zadnji dan ali število ponovitev.</p>
 <p>Rutino odkljukate na njenem <strong>tedenskem traku</strong>, v Aktivnostih ali na Pregledu. Modro obrobljeni dnevi so na vrsti; sivo črtkani so bili zamujeni; današnji dan je obkrožen. Puščici ob traku vodita v prejšnje tedne, da odkljukate, kar ste pozabili. Zelena oznaka je vaš niz.</p>
+<p>Barva rutine: siva do prvega dne, ko je na vrsti, nato rumena, dokler v tem obdobju še čaka na kljukico, zelena, ko je odkljukana, in rdeča, ko je zamujena.</p>
 <p>Rutina je zamujena le, dokler je spet ne odkljukate. Če je vklopljeno <strong>»Zamujeni dan je mogoče nadoknaditi na drug dan«</strong>, kljukica na kateri drug dan nadomesti zamujenega.</p>
 <p>V Aktivnostih so najnujnejše rutine na vrhu: najprej zamujene, nato tiste, ki so na vrsti danes, nato ostale po dnevu, ko bodo naslednjič na vrsti. Rutine, opravljene za to obdobje, in tiste, ki ne tečejo, so na koncu.</p>
 <p><strong>Rutinski seznam</strong> je kontrolni seznam, ki se vsakič začne znova, na primer jutranja rutina; ko odkljukate njegovo zadnjo postavko, je odkljukan dan.</p>

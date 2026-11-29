@@ -9,6 +9,21 @@ suite(async () => {
       .querySelector(`[data-trash="${act}"]`);
   const clearTrash = () => saveTrash({ items: [], gone: {} });
 
+  await step('trash: a long list scrolls inside the dialog, which stays on screen', () => {
+    fresh('Many deleted');
+    clearTrash();
+    for (let i = 0; i < 40; i++) deleteItem('activity', mk('activity', { title: 'Gone ' + i }).id);
+    openTrash();
+    const dlg = $('#trash'),
+      body = dlg.querySelector('.modal-body');
+    assert(dlg.getBoundingClientRect().bottom <= innerHeight + 1, 'the dialog fits the window');
+    assert(body.scrollHeight > body.clientHeight + 50, 'its body is shorter than the list');
+    body.scrollTop = 200;
+    assert(body.scrollTop > 0, 'and scrolls');
+    dlg.close();
+    clearTrash();
+  });
+
   await step('trash: the form deletes without asking; Undo puts it back where it was, links included', () => {
     fresh('Undo plan');
     clearTrash();

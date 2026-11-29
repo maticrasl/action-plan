@@ -70,11 +70,11 @@ export function goalForm(given: New<Goal>) {
     ${smartSection(
       'M',
       `
-      ${kindField(g)}
       ${field('progress', t('f.progress'), select('progress', { measure: t('f.progressMeasure'), activities: t('f.progressActs'), routines: t('f.progressRoutines') }, g.progress || 'measure'))}
       <p class="hint" id="actsHint">${t('f.progressActsHint')}</p>
       <p class="hint" id="routinesHint">${t('f.progressRoutinesHint')}</p>
       <div id="measureFields">
+      ${kindField(g)}
       ${field('measuredBy', t('f.measuredBy'), select('measuredBy', states, linked?.id || (g.links?.measures as string) || ''), esc(t('f.measuredByHint')))}
       <div class="row2">
         ${field('metric', t('f.metric'), text('metric', g.metric, t('f.metricPh')))}
@@ -146,7 +146,8 @@ export function goalForm(given: New<Goal>) {
 
 // The metric fields, or the hint for measuring by activities or routines.
 export function updateProgressFields() {
-  const by = updateKindFields() ? 'measure' : $<HTMLSelectElement>('#f-progress').value;
+  updateKindFields();
+  const by = $<HTMLSelectElement>('#f-progress').value;
   $('#measureFields').hidden = by !== 'measure';
   $('#actsHint').hidden = by !== 'activities';
   $('#routinesHint').hidden = by !== 'routines';
