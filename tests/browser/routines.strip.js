@@ -70,7 +70,7 @@ suite(async () => {
       monThu.checkins[TUE] = 1;
       eq(
         routineState(monThu),
-        'todo',
+        'doing',
         'ticked on Tuesday (not due) after it: not late (and the tick does not count toward Monday)',
       );
       setView('activities');

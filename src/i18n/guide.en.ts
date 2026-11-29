@@ -386,6 +386,7 @@ export const guideEn = [
     title: 'Routines',
     body: `<p>A routine is an activity that repeats. Under “Repeats” choose a number of times per week or month, specific days, or “Custom…” for every few days, weeks, months or years, a day of the month, or a weekday such as the second Friday. “Ends” sets a last day or a number of times.</p>
 <p>Tick a routine on its <strong>week strip</strong>, in Activities or on the Overview. Days outlined in blue are due; grey hatched days were missed; today is ringed. The arrows beside the strip go to earlier weeks, so you can tick what you forgot. The green tag is your streak.</p>
+<p>A routine’s colour: grey until the first day it is due, then yellow while this period still needs a tick, green once it is ticked, red when it is late.</p>
 <p>A routine is late only until you tick it again. With <strong>“A missed day can be made up on another day”</strong> switched on, a tick on any other day stands in for a missed one.</p>
 <p>In Activities the most urgent routines come first: late ones, then those due today, then the rest by the next day they are due. Routines already done for this period, and those not running, come last.</p>
 <p>A <strong>routine list</strong> is a checklist that starts afresh each time, such as a morning routine; ticking its last item ticks the day.</p>

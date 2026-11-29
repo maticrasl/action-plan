@@ -143,3 +143,5 @@ hour-long popup token still works. Spec: `docs/specs/2026-11-24-token-worker.md`
 - Map lines stay simple; fix them in placement, and watch the draw time.
 - Phone landscape: no bottom tab bar, a slim icon rail instead.
 - Visions have no sample-plan entries; Getting started has one optional vision task (2026-11-19). The Purpose is gold.
+- A routine is grey only until its first due day; then yellow (this period needs a tick), green (ticked)
+  or red (late). Its menu stays tick-only: ticks, not a chosen status, set its colour (2026-11-29).
