@@ -286,10 +286,24 @@ suite(async () => {
     save();
     ui.tlPx = TL.ZOOM.week;
     setView('timeline');
+    ui.mapSelected = ui.tlDates = null;
+    render();
+    // Not selected, so no grips: the ↻ takes the pointer and its own tooltip names the other goals.
+    const mark = $(`[data-tl-node="${a.id}"] .tl-also`);
+    mark.scrollIntoView({ block: 'center', inline: 'center' });
+    const m = mark.getBoundingClientRect();
+    assert(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2) === mark, 'the ↻ can be hovered');
     ui.mapSelected = ui.tlDates = a.id;
     render();
     const node = $(`[data-tl-node="${a.id}"]`);
-    assert(node.querySelector('.tl-also'), 'the name carries the ↻ mark');
+    const sel = node.querySelector('.tl-also');
+    assert(sel, 'the name carries the ↻ mark');
+    sel.scrollIntoView({ block: 'center', inline: 'center' });
+    const s = sel.getBoundingClientRect();
+    assert(
+      document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2) !== sel,
+      'selected: presses go through the ↻, which may cover a grip',
+    );
     assert(
       node.querySelector('.tl-bar').title.includes(t('tl.alsoUnder', { goals: 'G2' })),
       'hovering the bar names the other goal',
@@ -304,7 +318,7 @@ suite(async () => {
     for (const g of grips) {
       const r = g.getBoundingClientRect();
       for (let x = Math.ceil(r.left) + 1; x < r.right - 1; x += 2)
-        eq(document.elementFromPoint(x, r.top + r.height / 2), g, `${g.dataset.tlEdge} grip at x=${x}`);
+        assert(document.elementFromPoint(x, r.top + r.height / 2) === g, `${g.dataset.tlEdge} grip at x=${x}`);
     }
     deletePlan(plans.current);
   });
