@@ -493,6 +493,7 @@ suite(async () => {
     );
     // Started today, first due in three days: grey, and the tag names that day; ticked ahead, no tag.
     // Today is pinned to a Monday, so that day is in the same week as the tick on any day of the week.
+    const was = today;
     setToday(() => mon);
     try {
       const soon = mk('activity', {
@@ -510,11 +511,13 @@ suite(async () => {
       render();
       assert(
         rcard(soon).classList.contains('st-done') &&
-          !rcard(soon).textContent.includes(t('rt.starts', { date: '' }).trim()),
+          ![...rcard(soon).querySelectorAll('.tag')].some(x =>
+            x.textContent.startsWith(t('rt.starts', { date: '' }).trim()),
+          ),
         'ticked ahead: green, no Starts tag',
       );
     } finally {
-      setToday(() => isoDate(new Date()));
+      setToday(was);
     }
     // A routine whose end date is in the future still stops at this week.
     const open = mk('activity', {
