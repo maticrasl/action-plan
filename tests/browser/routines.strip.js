@@ -492,24 +492,30 @@ suite(async () => {
       'says when it starts',
     );
     // Started today, first due in three days: grey, and the tag names that day; ticked ahead, no tag.
-    const soon = mk('activity', {
-      title: 'Soon',
-      repeat: { every: 1, unit: 'week', days: [weekday(addDays(now, 3))], makeUp: true },
-      startDate: now,
-    });
-    render();
-    assert(rcard(soon).classList.contains('st-todo'), 'grey before its first due day');
-    assert(
-      rcard(soon).textContent.includes(t('rt.starts', { date: fmtRel(addDays(now, 3)) })),
-      'the tag names its first due day',
-    );
-    soon.checkins = { [now]: 1 };
-    render();
-    assert(
-      rcard(soon).classList.contains('st-done') &&
-        !rcard(soon).textContent.includes(t('rt.starts', { date: '' }).trim()),
-      'ticked ahead: green, no Starts tag',
-    );
+    // Today is pinned to a Monday, so that day is in the same week as the tick on any day of the week.
+    setToday(() => mon);
+    try {
+      const soon = mk('activity', {
+        title: 'Soon',
+        repeat: { every: 1, unit: 'week', days: [weekday(addDays(mon, 3))], makeUp: true },
+        startDate: mon,
+      });
+      render();
+      assert(rcard(soon).classList.contains('st-todo'), 'grey before its first due day');
+      assert(
+        rcard(soon).textContent.includes(t('rt.starts', { date: fmtRel(addDays(mon, 3)) })),
+        'the tag names its first due day',
+      );
+      soon.checkins = { [mon]: 1 };
+      render();
+      assert(
+        rcard(soon).classList.contains('st-done') &&
+          !rcard(soon).textContent.includes(t('rt.starts', { date: '' }).trim()),
+        'ticked ahead: green, no Starts tag',
+      );
+    } finally {
+      setToday(() => isoDate(new Date()));
+    }
     // A routine whose end date is in the future still stops at this week.
     const open = mk('activity', {
       title: 'Open',

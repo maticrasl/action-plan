@@ -273,13 +273,28 @@ suite(async () => {
   await step('timeline: the item name beside a short bar does not cover its grips', async () => {
     fresh('Grip under name');
     const now = today();
-    const a = mk('activity', { title: 'A long activity name beside its bar', startDate: addDays(now, 22), dueDate: addDays(now, 22) });
+    const a = mk('activity', {
+      title: 'A long activity name beside its bar',
+      startDate: addDays(now, 22),
+      dueDate: addDays(now, 22),
+    });
+    // Under two goals, so its name carries the ↻ mark too.
+    const g1 = mk('goal', { title: 'G1', startDate: now, deadline: addDays(now, 40) });
+    const g2 = mk('goal', { title: 'G2', startDate: now, deadline: addDays(now, 50) });
+    rel(a, g1, 'contributes');
+    rel(a, g2, 'contributes');
     save();
     ui.tlPx = TL.ZOOM.week;
     setView('timeline');
     ui.mapSelected = ui.tlDates = a.id;
     render();
-    const grips = [...$$(`[data-tl-node="${a.id}"] .tl-grip`)];
+    const node = $(`[data-tl-node="${a.id}"]`);
+    assert(node.querySelector('.tl-also'), 'the name carries the ↻ mark');
+    assert(
+      node.querySelector('.tl-bar').title.includes(t('tl.alsoUnder', { goals: 'G2' })),
+      'hovering the bar names the other goal',
+    );
+    const grips = [...node.querySelectorAll('.tl-grip')];
     eq(grips.length, 2, 'two grips');
     // Near the view's right edge the name sticks inside the view, over the bar's end.
     const scroll = $('.tl-scroll'),

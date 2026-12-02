@@ -165,7 +165,8 @@ export function renderTimeline() {
         const lateHtml = overdue
           ? `<i class="tl-overdue" style="left:${x(dayNum(e) + 1)}px;width:${(todayN - dayNum(e)) * px}px" title="${esc(t('tl.overdue', { date: fmtRel(e) }))}"></i>`
           : '';
-        const tip = `${item.title}: ${dateText} (${t(('nodeState.' + st) as TextKey)})`;
+        // The ↻ beside the name lets presses through to the grips, so the bar's own tooltip names the other goals.
+        const tip = `${item.title}: ${dateText} (${t(('nodeState.' + st) as TextKey)})${also ? `\n${also}` : ''}`;
         // The selected item's bar can be dragged to new dates (see "Moving dates in the timeline").
         const drag = item.id === ui.tlDates ? ` tl-drag" data-tl-drag="${item.id}` : '';
         if ((!s || !e) && !open) {

@@ -11,7 +11,8 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => app.close());
 
-const pageScroll = (page: import('@playwright/test').Page) => page.evaluate(() => scrollY);
+const pageScroll = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => scrollY);
 
 test('the wheel over a dialog leaves the page where it was, at its ends and when it does not scroll', async ({
   page,
