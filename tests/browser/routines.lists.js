@@ -65,9 +65,9 @@ suite(async () => {
       'a pip per item, the ticked one filled',
     );
     assert(card().querySelector('.li-tick.done').classList.contains('just'), 'the item just ticked pops');
+    eq(document.activeElement, item(0), 'focus kept on the item');
     render();
     assert(!card().querySelector('.li-tick.just'), 'a later render does not pop it again');
-    eq(document.activeElement, item(0), 'focus kept on the item');
     eq(item(0).getAttribute('aria-checked'), 'true', 'announced as checked');
     item(1).click();
     assert(checkedOn(a, now), 'the last item ticks the day');

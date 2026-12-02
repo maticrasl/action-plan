@@ -273,13 +273,42 @@ suite(async () => {
   await step('timeline: the item name beside a short bar does not cover its grips', async () => {
     fresh('Grip under name');
     const now = today();
-    const a = mk('activity', { title: 'A long activity name beside its bar', startDate: addDays(now, 22), dueDate: addDays(now, 22) });
+    const a = mk('activity', {
+      title: 'A long activity name beside its bar',
+      startDate: addDays(now, 22),
+      dueDate: addDays(now, 22),
+    });
+    // Under two goals, so its name carries the ↻ mark too.
+    const g1 = mk('goal', { title: 'G1', startDate: now, deadline: addDays(now, 40) });
+    const g2 = mk('goal', { title: 'G2', startDate: now, deadline: addDays(now, 50) });
+    rel(a, g1, 'contributes');
+    rel(a, g2, 'contributes');
     save();
     ui.tlPx = TL.ZOOM.week;
     setView('timeline');
+    ui.mapSelected = ui.tlDates = null;
+    render();
+    // Not selected, so no grips: the ↻ takes the pointer and its own tooltip names the other goals.
+    const mark = $(`[data-tl-node="${a.id}"] .tl-also`);
+    mark.scrollIntoView({ block: 'center', inline: 'center' });
+    const m = mark.getBoundingClientRect();
+    assert(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2) === mark, 'the ↻ can be hovered');
     ui.mapSelected = ui.tlDates = a.id;
     render();
-    const grips = [...$$(`[data-tl-node="${a.id}"] .tl-grip`)];
+    const node = $(`[data-tl-node="${a.id}"]`);
+    const sel = node.querySelector('.tl-also');
+    assert(sel, 'the name carries the ↻ mark');
+    sel.scrollIntoView({ block: 'center', inline: 'center' });
+    const s = sel.getBoundingClientRect();
+    assert(
+      document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2) !== sel,
+      'selected: presses go through the ↻, which may cover a grip',
+    );
+    assert(
+      node.querySelector('.tl-bar').title.includes(t('tl.alsoUnder', { goals: 'G2' })),
+      'hovering the bar names the other goal',
+    );
+    const grips = [...node.querySelectorAll('.tl-grip')];
     eq(grips.length, 2, 'two grips');
     // Near the view's right edge the name sticks inside the view, over the bar's end.
     const scroll = $('.tl-scroll'),
@@ -289,7 +318,7 @@ suite(async () => {
     for (const g of grips) {
       const r = g.getBoundingClientRect();
       for (let x = Math.ceil(r.left) + 1; x < r.right - 1; x += 2)
-        eq(document.elementFromPoint(x, r.top + r.height / 2), g, `${g.dataset.tlEdge} grip at x=${x}`);
+        assert(document.elementFromPoint(x, r.top + r.height / 2) === g, `${g.dataset.tlEdge} grip at x=${x}`);
     }
     deletePlan(plans.current);
   });
