@@ -23,7 +23,15 @@ import type { Routine } from '../core/routines/schedule';
 import { save } from '../store/plans';
 import { $, esc, linkTag, noteTag, progressBar, waitsForTag } from '../ui/dom';
 import { addEntry, dropRoutineEntries, improvedStates } from '../core/cumulative';
-import { keptDay, makesUp, notDueYet, periodProgress, routineStreak, routineToday, type TodayAsk } from '../core/routines/keeping';
+import {
+  keptDay,
+  makesUp,
+  notDueYet,
+  periodProgress,
+  routineStreak,
+  routineToday,
+  type TodayAsk,
+} from '../core/routines/keeping';
 import {
   addDays,
   daysBetween,
@@ -232,11 +240,18 @@ export function routineCard(a: Routine) {
     .join('');
   const blocked = blockers(a),
     now = today();
+  // Grey and not yet due: when its first due day comes ('' when none, or when ticked ahead).
+  const starts =
+    routineStart(a) > now
+      ? routineStart(a)
+      : notDueYet(a, now) && !periodProgress(a, now).met
+        ? nextDueDay(a, now)
+        : '';
   const when =
     a.dueDate && a.dueDate < now
       ? `<span class="tag">${t('rt.ended')}</span>`
-      : notDueYet(a, now)
-        ? `<span class="tag">${t('rt.starts', { date: fmtRel(routineStart(a) > now ? routineStart(a) : nextDueDay(a, now) || routineStart(a)) })}</span>`
+      : starts
+        ? `<span class="tag">${t('rt.starts', { date: fmtRel(starts) })}</span>`
         : '';
   return `<article class="card glass activity routine st-${st}" data-open="${a.id}" data-ctx-item="${a.id}">
     <div class="card-head"><h3>${esc(a.title)}</h3><span class="tag rt-sched" title="${esc(scheduleText(a))}">${esc(shortSchedule(a))}</span></div>
