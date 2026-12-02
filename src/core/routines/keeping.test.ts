@@ -252,6 +252,7 @@ describe('periods, streaks, consistency and states', () => {
     const blocked = routine({ every: 1, unit: 'week', days: [0, 3] }, { id: 'b', startDate: TUE });
     expect(routineState(blocked)).toBe('blocked');
     // No due day at all (data the form refuses): grey, and the scan stops at today.
+    expect(notDueYet(routine({ every: 1, unit: 'week', days: [] }, { startDate: '2000-01-01' }), TUE)).toBe(true);
     expect(routineState(routine({ every: 1, unit: 'week', days: [] }, { startDate: '2000-01-01' }))).toBe('todo');
   });
 
