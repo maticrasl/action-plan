@@ -32,7 +32,7 @@ test bridge (`src/test-bridge.ts`, test build only) puts every module export on 
 needs a `setX` export in its module.
 
 A file is `suite(async () => { await step('name', () => { … }); … })`. A step passes unless it throws; what
-it returns is shown with `--verbose`. Helpers (global): `assert(cond, msg)`, `eq(got, want, msg)` (values as JSON, page elements by identity),
+it returns is shown with `--verbose`. Helpers (global): `assert(cond, msg)`, `eq(got, want, msg)` (values as JSON, page elements by identity, also inside arrays),
 `fresh(name)` (a new empty plan), `mk(kind, fields)` (a new item), `rel(a, b, type)`, `d(n)` (a date n
 days from today), `tick()`, `fp()`, `fontsLoaded(doc)`, and shared fixtures (`progressPlan`, `addPlan`,
 `capture`, `mkV`, …). The runner loads the app's typeface before the first step; a step that measures text

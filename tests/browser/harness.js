@@ -62,18 +62,20 @@ const d = n => {
   x.setDate(x.getDate() + n);
   return isoDate(x);
 };
-// Page nodes compare by identity: JSON of any element is {}, so two different ones would pass.
-const nodeName = x =>
-  x instanceof Node
-    ? `<${x.nodeName.toLowerCase()}${x.id ? '#' + x.id : ''}${x.className ? '.' + String(x.className).trim().replace(/\s+/g, '.') : ''}>`
-    : JSON.stringify(x);
-const eq = (a, b, m) =>
-  a instanceof Node || b instanceof Node
-    ? assert(a === b, `${m || 'expected'} ${nodeName(b)}, got ${nodeName(a)}`)
-    : assert(
-        JSON.stringify(a) === JSON.stringify(b),
-        `${m || 'expected'} ${JSON.stringify(b)}, got ${JSON.stringify(a)}`,
-      );
+// Page nodes compare by identity, also inside arrays: JSON of any element is {}, so two different ones would pass.
+const nodeName = x => {
+  if (Array.isArray(x)) return `[${x.map(nodeName).join(',')}]`;
+  if (!(x instanceof Node)) return JSON.stringify(x);
+  const cls = x.getAttribute?.('class')?.trim();
+  return `<${x.nodeName.toLowerCase()}${x.id ? '#' + x.id : ''}${cls ? '.' + cls.replace(/\s+/g, '.') : ''}>`;
+};
+const same = (a, b) =>
+  Array.isArray(a) && Array.isArray(b)
+    ? a.length === b.length && a.every((x, i) => same(x, b[i]))
+    : a instanceof Node || b instanceof Node
+      ? a === b
+      : JSON.stringify(a) === JSON.stringify(b);
+const eq = (a, b, m) => assert(same(a, b), `${m || 'expected'} ${nodeName(b)}, got ${nodeName(a)}`);
 const fresh = name => {
   createPlan(name);
   assert(itemCount() === 0);

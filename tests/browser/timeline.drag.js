@@ -293,6 +293,16 @@ suite(async () => {
     mark.scrollIntoView({ block: 'center', inline: 'center' });
     const m = mark.getBoundingClientRect();
     assert(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2) === mark, 'the ↻ can be hovered');
+    // Selected by its name: no grips are drawn, so the ↻ keeps its tooltip.
+    ui.mapSelected = a.id;
+    render();
+    const named = $(`[data-tl-node="${a.id}"] .tl-also`);
+    named.scrollIntoView({ block: 'center', inline: 'center' });
+    const nm = named.getBoundingClientRect();
+    assert(
+      document.elementFromPoint(nm.left + nm.width / 2, nm.top + nm.height / 2) === named,
+      'selected without grips: the ↻ can be hovered',
+    );
     ui.mapSelected = ui.tlDates = a.id;
     render();
     const node = $(`[data-tl-node="${a.id}"]`);
@@ -305,7 +315,8 @@ suite(async () => {
       'selected: presses go through the ↻, which may cover a grip',
     );
     assert(
-      node.querySelector('.tl-bar').title.includes(t('tl.alsoUnder', { goals: 'G2' })),
+      // The first of its two rows may sit under either goal; the tooltip names the other one.
+      ['G1', 'G2'].some(g => node.querySelector('.tl-bar').title.includes(t('tl.alsoUnder', { goals: g }))),
       'hovering the bar names the other goal',
     );
     const grips = [...node.querySelectorAll('.tl-grip')];
