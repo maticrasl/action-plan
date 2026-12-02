@@ -260,10 +260,15 @@ suite(async () => {
     const rows = () => [...$('#listRows').children].map(r => r.dataset.liRow);
     eq(rows(), ['b', 'c', 'd', 'a'], 'form: ticked last');
     const check = id => $(`#listRows [data-li-row="${id}"] .li-check`);
+    check('c').focus();
     check('c').click();
     eq(rows(), ['b', 'd', 'a', 'c'], 'form: ticking moves the row down');
-    eq(document.activeElement, check('c'), 'form: focus stays on the tick');
+    const toggle = modal.querySelector('[data-li-done-toggle]');
+    eq(document.activeElement, toggle, 'form: the ticked row is hidden, so the keyboard waits on Show done');
+    toggle.click();
+    check('a').focus();
     check('a').click();
+    eq(document.activeElement, check('a'), 'form: a row still shown keeps focus on its tick');
     eq(rows(), ['a', 'b', 'd', 'c'], 'form: unticking moves it above the ticked ones');
     modal.querySelector('[data-li-add]').click();
     eq(rows().length, 5, 'added');
