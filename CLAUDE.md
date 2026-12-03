@@ -92,9 +92,14 @@ strings (always through `esc()` for user text) and replace the view's content.
 - Work on a branch `feat/<name>` or `fix/<name>`, never on `main`.
 - Commit when a step is complete and `check:fast` passes. Subject at most 72 characters.
 - Push only through `/ship`, which the owner types ("ship it" in other words: ask them to type
-  `/ship`). Claude never merges: GitHub does. `.github/workflows/auto-merge.yml` squash-merges
-  the owner's pull request once `check` passes on it (not a draft), then starts `deploy`.
-- During `/ship`, this project adds:
+  `/ship`). Exception: the owner often works over Remote Control, where `/ship` is not
+  available. There, when the owner asks to push or ship, Claude pushes the current
+  `feat/`/`fix/` branch itself and opens its pull request (not a draft) with `gh pr create`,
+  following the rules below. Claude never merges: GitHub does. `.github/workflows/auto-merge.yml`
+  squash-merges the owner's pull request once `check` passes on it (not a draft), then starts `deploy`.
+- Before pushing, check that the branch's pull request is not already merged
+  (`gh pr view --json state`); if it is, move the new commits onto a fresh branch from `main`.
+- During `/ship` or a push over Remote Control, this project adds:
   - Before pushing: `npm run check` passes; never `--no-verify`. Never ship from `main`.
   - A check that fails on GitHub but passed locally: read `tests/ci-skip.txt` and
     `gh run view <id> --log-failed` before changing anything; report, do not retry blindly.
