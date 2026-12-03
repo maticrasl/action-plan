@@ -256,8 +256,8 @@
   color: var(--ink-3);
   cursor: help;
 }
-/* Its tooltip names the other goals; on the selected row presses go through to the grips instead. */
-.tl-row:not(.selected) .tl-also {
+/* Its tooltip names the other goals; on a row with grips presses go through to the grips instead. */
+.tl-row:not(:has(.tl-grip)) .tl-also {
   pointer-events: auto;
 }
 .tl-group .tl-bar-label {
