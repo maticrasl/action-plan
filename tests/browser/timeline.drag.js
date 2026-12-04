@@ -333,4 +333,45 @@ suite(async () => {
     }
     deletePlan(plans.current);
   });
+
+  await step('timeline: a bar held at the edge of the screen scrolls the timeline along', async () => {
+    fresh('Edge');
+    const a = mk('activity', { title: 'Act', startDate: today(), dueDate: d(2) });
+    mk('activity', { title: 'Far', startDate: d(300), dueDate: d(310) });
+    save();
+    ui.tlPx = TL.ZOOM.week;
+    ui.mapSelected = ui.tlDates = a.id;
+    setView('timeline');
+    const box = scrollBox($('.tl-scroll')),
+      r = box.getBoundingClientRect();
+    box.scrollLeft = 0;
+    const mouse = (type, el, x) =>
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 5,
+          pointerType: 'mouse',
+          button: 0,
+          clientX: x,
+          clientY: 100,
+        }),
+      );
+    const wait = ms => new Promise(res => setTimeout(res, ms));
+    const from = r.right - 200;
+    mouse('pointerdown', $(`[data-tl-node="${a.id}"] .tl-bar`), from);
+    mouse('pointermove', document, from + 10);
+    await wait(100);
+    eq(box.scrollLeft, 0, 'away from the edge it stays');
+    mouse('pointermove', document, r.right - 4);
+    await wait(300);
+    const moved = box.scrollLeft;
+    assert(moved > 50, 'scrolls at the right edge: ' + moved);
+    mouse('pointerup', document, r.right - 4);
+    const days = dayNum(a.startDate) - dayNum(today());
+    assert(days >= Math.floor((196 + moved) / ui.tlPx), `moved past the screen: ${days} days`);
+    const at = box.scrollLeft;
+    await wait(100);
+    eq(box.scrollLeft, at, 'stops once let go');
+    deletePlan(plans.current);
+  });
 });

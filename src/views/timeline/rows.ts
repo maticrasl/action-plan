@@ -72,6 +72,7 @@ export function timelineRows(scope: Scope | null, collapsed = new Set<string>())
     placedGoals = new Set<string>(),
     placed = new Set<string>(),
     under = new Map<string, string[]>(); // activity → goals it is listed under
+  let listed = 0; // rows so far, with those only a folded goal hides: what a goal could fold
   const visible = (kind: keyof Scope, x: { id: string }) => !scope || scope[kind].has(x.id);
   const startKey = (x: Dated) => x.startDate || x.dueDate || x.deadline || '9999';
   const byStart = (a: Dated, b: Dated) => startKey(a).localeCompare(startKey(b));
@@ -106,7 +107,9 @@ export function timelineRows(scope: Scope | null, collapsed = new Set<string>())
     seen.add(a.id);
     placed.add(a.id);
     if (goal) under.set(a.id, [...(under.get(a.id) || []), goal]);
-    const show = !hidden && visible('activity', a) && !(ui.hideDone && a.status === 'done');
+    const kept = visible('activity', a) && !(ui.hideDone && a.status === 'done'),
+      show = kept && !hidden;
+    if (kept) listed++;
     const here = show ? rows.push({ kind: 'activity', item: a, depth, rel, parent, goal }) - 1 : parent;
     const nest = (c: Activity, childRel: RelType) =>
       show
@@ -129,22 +132,16 @@ export function timelineRows(scope: Scope | null, collapsed = new Set<string>())
     ).sort((a, b) => byDeadline(a, b) || byStart(a, b));
     const folded = collapsed.has(g.id);
     // An achieved goal hidden with the done items passes its place on to what is under it, like an activity.
-    const skip = !hidden && ui.hideDone && isComplete('goal', g);
-    const here =
-      hidden || skip
-        ? parent
-        : rows.push({
-            kind: 'goal',
-            item: g,
-            depth,
-            rel,
-            parent,
-            fold: acts.length + subs.length > 0,
-            collapsed: folded,
-          }) - 1;
+    const done = ui.hideDone && isComplete('goal', g),
+      skip = !hidden && done;
+    if (!done) listed++;
+    const before = listed,
+      row: TlItemRow = { kind: 'goal', item: g, depth, rel, parent, collapsed: folded };
+    const here = hidden || skip ? parent : rows.push(row) - 1;
     const inner = skip ? depth : depth + 1;
     acts.forEach(a => addActivity(a, inner, skip ? rel : 'contributes', here, g.id, hidden || folded));
     subs.forEach(sg => addGoal(sg, inner, skip ? rel : 'subgoal', here, hidden || folded));
+    row.fold = listed > before; // false when nothing is under it, or the filters hide all of it
   };
   const goalIds = new Set(goals.map(g => g.id));
   goals
@@ -161,13 +158,13 @@ export function timelineRows(scope: Scope | null, collapsed = new Set<string>())
     depth: 0,
     collapsed: collapsed.has('rest'),
   };
-  const before = rows.push(group);
+  const before = listed;
+  rows.push(group);
   rest
     .filter(a => !ancestors(a.id, 'subactivity').some(p => restIds.has(p)))
     .sort(byStart)
     .forEach(a => addActivity(a, 1, undefined, undefined, '', group.collapsed));
-  if (rows.length === before && !group.collapsed) rows.pop();
-  if (group.collapsed && !rest.length) rows.pop();
+  if (listed === before) rows.pop();
   // Each copy of an activity names the other goals it is listed under.
   rows.forEach(r => {
     const goalsOf = r.kind === 'activity' && [...new Set(under.get(r.item.id) || [])];

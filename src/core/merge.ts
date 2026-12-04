@@ -1,6 +1,6 @@
 /** Change tracking and the per-item merge of plans and visions. */
 import { isCumulative, refreshTotal } from './cumulative';
-import { followList } from './routines/checkins';
+import { doneByHand, followList } from './routines/checkins';
 import { mergeTrash, type Trash } from './trash';
 import { mergeMapFold, type MapFold } from './map-fold';
 import {
@@ -304,7 +304,7 @@ export function mergeActivity(x: Activity, y: Activity): Activity {
 
 // A list keeps the items of both copies: on a clash the one ticked or renamed later wins, an item
 // removed on either side stays removed, and the newer copy's order comes first. Its status then
-// follows the merged ticks.
+// follows the merged ticks, unless the newer copy was marked done with items still open.
 export function mergeList(merged: Activity, newer: WithList, older: WithList): Activity {
   const dropped = { ...older.droppedItems, ...newer.droppedItems };
   const theirs = new Map(older.list.map(i => [i.id, i] as const));
@@ -313,7 +313,7 @@ export function mergeList(merged: Activity, newer: WithList, older: WithList): A
   merged.list = [...list, ...older.list.filter(i => !mine.has(i.id))].filter(i => !dropped[i.id]);
   if (Object.keys(dropped).length) merged.droppedItems = dropped;
   else delete merged.droppedItems;
-  followList(merged as WithList);
+  if (!doneByHand(newer)) followList(merged as WithList);
   return merged;
 }
 

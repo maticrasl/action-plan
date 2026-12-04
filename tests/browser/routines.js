@@ -210,7 +210,6 @@ suite(async () => {
       ![...$('#view').querySelectorAll('.list:not(.routine-list) > .row')].some(r => r.dataset.open === run.id),
       'not in next actions',
     );
-    assert($('.facts').textContent.includes(t('dash.factDone', { done: 0, total: 1 })), 'one-off counts only');
     $(`.routine-row[data-open="${run.id}"] [data-checkin]`).click();
     assert(checkedOn(run, now) && !modal.open, 'done today from the overview');
 

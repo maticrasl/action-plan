@@ -189,9 +189,11 @@ export function decorateTips() {
   place(tipHtml(show, showsHint(stored)));
 }
 
-// On the Overview under the summary and Getting started; elsewhere at the top of the view.
+// On the Overview under the filters (or this week's one thing) and Getting started; elsewhere at the top of the view.
 function place(html: string) {
-  const after = ui.view === 'dashboard' && (viewEl.querySelector('.summary') || viewEl.querySelector('.walk.card'));
+  const after =
+    ui.view === 'dashboard' &&
+    ['.focus-card', '.toolbar', '.walk.card'].map(s => viewEl.querySelector(s)).find(Boolean);
   if (after) after.insertAdjacentHTML('afterend', html);
   else viewEl.insertAdjacentHTML('afterbegin', html);
 }

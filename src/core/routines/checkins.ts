@@ -18,6 +18,9 @@ export function followList(a: WithList): void {
   else if (a.status === 'done' || (n && a.status === 'todo')) a.status = 'doing';
 }
 
+// Marked done by hand, with items still open: it stays done until a tick changes.
+export const doneByHand = (a: WithList): boolean => a.status === 'done' && listDone(a) < a.list.length;
+
 /* A list routine is a routine with a `list`: each day it is done, its items are ticked off anew.
    `listDays` maps a date to { itemId: 1 | 0 } (0 kept so sync can merge an untick). Ticking the last
    item ticks the day off; unticking one unticks it again. Ticking the day itself ticks every item. */

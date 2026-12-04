@@ -56,9 +56,11 @@ describe('tp: plural forms', () => {
 
   test('a form the entry lacks falls back to other', () => {
     setLang('sl');
-    expect(tp('dash.headline', 2, { pct: '40 %' })).toBe(
-      'Do svojih aktivnih ciljev (2) ste v povprečju prehodili 40 % poti.',
-    );
+    const strings = I18N.sl.strings as unknown as Record<string, unknown>,
+      was = strings['log.steps'];
+    strings['log.steps'] = { one: '{n} korak', other: 'Korakov: {n}' };
+    expect(tp('log.steps', 2)).toBe('Korakov: 2');
+    strings['log.steps'] = was;
   });
 
   test('{n} is filled, and other placeholders too', () => {

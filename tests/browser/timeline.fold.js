@@ -162,6 +162,19 @@ suite(async () => {
     changeLanguage('en');
     deletePlan(plans.current);
   });
+  await step('timeline: no fold arrow on a goal whose items the filters all hide', () => {
+    const { g1, g2, a, b, c } = foldFixture();
+    assert(fold(g2.id), 'can fold while something shows under it');
+    db.activities.forEach(x => (x.status = 'done'));
+    setToggle('hideDone', true);
+    assert(!fold(g2.id), 'nothing left to fold');
+    assert(fold(g1.id), 'a goal with a sub-goal still folds');
+    fold(g1.id).click();
+    assert(fold(g1.id), 'and can be opened again');
+    fold(g1.id).click();
+    setToggle('hideDone', false);
+    deletePlan(plans.current);
+  });
   await step('timeline: goals collapse and expand, remembered per plan', () => {
     const { g1, g1a, g2, g3, a, b, c } = foldFixture();
     assert(fold(g1.id) && fold(g2.id) && fold(g1a.id), 'goals with something under them can fold');

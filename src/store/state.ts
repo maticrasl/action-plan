@@ -14,16 +14,24 @@ export type ViewName =
   | 'review'
   | 'guide';
 
+// The filters that belong to the plan they were set in: the goal category ('' for all), and each
+// view's goal picker, a goal id or '' (GOAL_FILTERS).
+export const noFilters = () => ({
+  category: '',
+  dashGoal: '',
+  activityGoal: '',
+  mapGoal: '',
+  timelineGoal: '',
+  graphGoal: '',
+});
+export type PlanFilters = ReturnType<typeof noFilters>;
+
 // Ids are of items, relations or visions; a goal filter of '' means all goals. The last three
 // fields are set later, not by freshUi.
-export interface Ui {
+export interface Ui extends PlanFilters {
   view: ViewName;
   goalFilter: 'all' | GoalStatus; // the goals view's status chips
-  category: string; // the goal category chosen in the chips ('' for all)
-  activityGoal: string; // these four: each view's goal picker, a goal id or '' (GOAL_FILTERS)
-  mapGoal: string;
-  timelineGoal: string;
-  graphGoal: string;
+  planFilters: Record<string, PlanFilters>; // those of the plans left since the app opened, by plan id
   hideDone: boolean;
   hideVisions: boolean;
   nextAll: boolean; // the overview's "Show all": also the activities in progress that are not due
@@ -46,11 +54,8 @@ export interface Ui {
 export const freshUi = (): Ui => ({
   view: 'dashboard',
   goalFilter: 'active',
-  category: '',
-  activityGoal: '',
-  mapGoal: '',
-  timelineGoal: '',
-  graphGoal: '',
+  ...noFilters(),
+  planFilters: {},
   hideDone: false,
   hideVisions: false,
   nextAll: false,

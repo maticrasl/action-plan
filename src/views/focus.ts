@@ -4,6 +4,7 @@ import { allPlansData } from '../store/visions';
 import { plans } from '../store/state';
 import { Activity } from '../core/model';
 import { Routine, isRoutine } from '../core/routines/schedule';
+import { isList, isListRoutine } from '../core/routines/checkins';
 import { routineRow } from './routines';
 import { activityRow } from './day-rows';
 import { fmtDay, today } from '../core/dates';
@@ -72,9 +73,21 @@ export function openFocusPicker(week?: string) {
   pickWeek = week;
   const dlg = pickDlg(),
     many = todaySources().length > 1;
+  // Steps and lists not done, due soonest first, then the routines that have not ended by that week.
+  const from = week || today(),
+    open = (a: Activity) => (isRoutine(a) ? !a.dueDate || a.dueDate >= from : a.status !== 'done'),
+    due = (a: Activity) => (isRoutine(a) ? '9999-routine' : a.dueDate || '9999'),
+    kind = (a: Activity) =>
+      isListRoutine(a)
+        ? t('f.actKind.listRoutine')
+        : isRoutine(a)
+          ? t('f.actKind.routine')
+          : isList(a)
+            ? t('f.actKind.list')
+            : '';
   const steps = todaySources()
-    .flatMap(s => s.data.activities.filter(a => !isRoutine(a) && a.status !== 'done').map(a => ({ plan: s.plan, a })))
-    .sort((x, y) => (x.a.dueDate || '9999').localeCompare(y.a.dueDate || '9999'));
+    .flatMap(s => s.data.activities.filter(open).map(a => ({ plan: s.plan, a })))
+    .sort((x, y) => due(x.a).localeCompare(due(y.a)));
   $('#focusPickTitle').textContent = t('today.pick');
   const search = $<HTMLInputElement>('#focusPickSearch');
   search.placeholder = search.ariaLabel = t('today.pickSearch');
@@ -83,7 +96,7 @@ export function openFocusPicker(week?: string) {
     ? steps
         .map(
           ({ plan, a }) =>
-            `<button type="button" class="pick-step" data-pick-plan="${esc(plan)}" data-pick-id="${esc(a.id)}" data-text="${esc(foldText(a.title))}"><span class="grow">${esc(a.title)}</span>${many ? `<small>${esc(planName(plan))}</small>` : ''}${a.dueDate ? `<small>${esc(fmtDay(a.dueDate, { day: 'numeric', month: 'short' }))}</small>` : ''}</button>`,
+            `<button type="button" class="pick-step" data-pick-plan="${esc(plan)}" data-pick-id="${esc(a.id)}" data-text="${esc(foldText(a.title))}"><span class="grow">${esc(a.title)}</span>${kind(a) ? `<small>${esc(kind(a))}</small>` : ''}${many ? `<small>${esc(planName(plan))}</small>` : ''}${a.dueDate && !isRoutine(a) ? `<small>${esc(fmtDay(a.dueDate, { day: 'numeric', month: 'short' }))}</small>` : ''}</button>`,
         )
         .join('')
     : `<div class="empty">${t('today.pickNone')}</div>`;

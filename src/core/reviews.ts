@@ -14,6 +14,7 @@ import {
 } from './routines/schedule';
 import { checkedOn } from './routines/checkins';
 import { keptDay } from './routines/keeping';
+import { reviewMonth } from './reviews-month';
 import { lateSteps } from './replan';
 import { TIPS_A } from './guidance/tips-a';
 import { TIPS_B } from './guidance/tips-b';
@@ -133,8 +134,13 @@ export const latestReview = (reviews: Review[], kind: Review['kind'], period: st
     .filter(r => r.kind === kind && r.period === period && r.doneAt)
     .sort((a, b) => b.doneAt!.localeCompare(a.doneAt!))[0];
 
-// The dot on the Review item: the week that ended last Sunday has no finished review, and a goal is active.
-export function reviewDot(reviews: Review[], sources: PlanSource[], now: ISODate): boolean {
-  const active = sources.some(s => s.data.goals.some(g => g.status === 'active'));
-  return active && !latestReview(reviews, 'week', weekPeriod(addDays(mondayOf(now), -7)));
+// The dots on the Review item and its tabs: with an active goal, the week that ended last Sunday has no
+// finished review; and from the 1st to the 7th, neither has the month that ended (reviewMonth).
+export function reviewDots(reviews: Review[], sources: PlanSource[], now: ISODate): ('week' | 'month')[] {
+  if (!sources.some(s => s.data.goals.some(g => g.status === 'active'))) return [];
+  const out: ('week' | 'month')[] = [],
+    month = reviewMonth(now);
+  if (!latestReview(reviews, 'week', weekPeriod(addDays(mondayOf(now), -7)))) out.push('week');
+  if (month < now.slice(0, 7) && !latestReview(reviews, 'month', month)) out.push('month');
+  return out;
 }

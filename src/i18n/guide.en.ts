@@ -372,7 +372,7 @@ export const guideEn = [
 <li><strong>List</strong> – a checklist; done when every item is ticked. Ticked items are hidden; <strong>Show completed items</strong> brings them back.</li>
 <li><strong>Routine</strong> and <strong>Routine list</strong> – repeat; see [[h-routines]].</li>
 </ul>
-<p>To turn an activity into a list later, open it and choose <strong>Make it a list</strong>; a routine becomes a routine list.</p>
+<p>To turn an activity into a list, choose <strong>Make it a list</strong> in its form; a routine becomes a routine list. Remove all the items and it is an ordinary activity or routine again.</p>
 <p>One-time activities and lists sit below the routines: in progress first, then to do, then done, each by due date. Tap a card’s circle to move it along: To do, In progress, Done. On its start date an activity moves to In progress by itself.</p>
 <p>Link an activity to the goals it <strong>contributes to</strong> and the states it <strong>improves</strong>. It can be <strong>part of</strong> a larger activity (a sub-activity), and it can <strong>depend on</strong> another activity that must be done first; until then it shows as waiting. “Hide done and achieved” clears finished cards from view.</p>
 <p>“After I do it, I…” names a small reward; the card shows it, and the message after your tick says it.</p>
@@ -439,7 +439,7 @@ export const guideEn = [
     title: 'Review',
     body: `<p><strong>This week</strong> is the weekly review: what you did, the measurements with no value from the week, two lines to look back, what needs a decision, and next week’s one thing. Monday to Thursday it looks at last week, Friday to Sunday at the week under way; the arrows go to other weeks, back as far as the week you started. <strong>Finish review</strong> keeps what you wrote.</p>
 <p><strong>This month</strong> asks about your goals, one card each: keep going, change it, pause it or let it go. <strong>This year</strong> asks about your visions and what the next year is for.</p>
-<p><strong>Done log</strong> lists what you finished, week by week, and <strong>Past reviews</strong> keeps every review you finished, to read again. A dot on Review means last week has no review yet.</p>`,
+<p><strong>Done log</strong> lists what you finished, week by week, and <strong>Past reviews</strong> keeps every review you finished, to read again. A dot on Review means last week has no review yet, or, in the first seven days of a month, last month.</p>`,
     action: { do: 'view-review', label: 'Open Review' },
     related: ['review', 'h-today'],
   },
@@ -447,7 +447,7 @@ export const guideEn = [
     id: 'h-today',
     group: 'how',
     title: 'Today',
-    body: `<p><strong>Today</strong> lists what is due from all your plans: steps due today or overdue, and the routines today asks for. Tick them here without changing plan; tap a title to open it in its plan. At the top sits this week’s one thing: the step you chose as the one that matters most. Choose it from any step’s menu, or at the end of the weekly review. A new week starts with none.</p>`,
+    body: `<p><strong>Today</strong> lists what is due from all your plans: steps due today or overdue, and the routines today asks for. Tick them here without changing plan; tap a title to open it in its plan. At the top sits this week’s one thing: the step, list or routine you chose as the one that matters most. Choose it from its menu, or at the end of the weekly review. A new week starts with none. The line “This week” counts what you finished since Monday: steps, routine days, values, and goals reached; tap it for the done log.</p>`,
     action: { do: 'view-today', label: 'Open Today' },
     related: ['h-overview', 'review'],
   },
@@ -455,7 +455,7 @@ export const guideEn = [
     id: 'h-overview',
     group: 'how',
     title: 'Overview',
-    body: `<p>The Overview is the page for most days: how far along your active goals are on average, the activities due by today or overdue (“Show all” adds the others in progress), the routines today still asks for, and your active goals. Tick things here without going anywhere else. The line “This week” counts what you finished since Monday: steps, routine days, values, and goals reached; tap it for the done log. A finished step or goal remembers the day; change it in its form under Done on or Achieved on, for example when you record on Monday what you did on Friday. The Overview shows one plan; Today shows the same for all of them.</p>`,
+    body: `<p>The Overview is the page for most days: the activities due by today or overdue (“Show all” adds the others in progress), the routines today still asks for, and your active goals. Tick things here without going anywhere else. Pick a category or a goal at the top to see only what belongs to it. A finished step or goal remembers the day; change it in its form under Done on or Achieved on, for example when you record on Monday what you did on Friday. The Overview shows one plan; Today shows the same for all of them.</p>`,
     action: { do: 'view-dashboard', label: 'Open the Overview' },
   },
   {

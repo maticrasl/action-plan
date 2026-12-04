@@ -235,11 +235,13 @@
   color: var(--ok);
   font-weight: 600;
 }
-/* Review in the navigation: last week has no review yet. */
-.nav-item.has-dot {
+/* Review in the navigation, and its tab: last week or last month has no review yet. */
+.nav-item.has-dot,
+.rv-tabs .has-dot {
   position: relative;
 }
-.nav-item.has-dot::after {
+.nav-item.has-dot::after,
+.rv-tabs .has-dot::after {
   content: '';
   position: absolute;
   top: 6px;

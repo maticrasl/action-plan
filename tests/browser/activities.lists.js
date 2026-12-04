@@ -396,15 +396,7 @@ suite(async () => {
     );
     tick('p').click();
     eq(a.status, 'done', 'ticking the last one completes it again');
-    // Whitespace items are left out; a list of only whitespace is not saved.
     openForm('activity', a.id);
-    [...$('#listRows').querySelectorAll('.li-input')].forEach(i => (i.value = '   '));
-    submitForm();
-    assert(
-      modal.open && modal.querySelector('[data-field="list"].invalid') && a.list.length === 3,
-      'whitespace-only list refused, nothing changed',
-    );
-    eq(modal.querySelector('[data-field="list"] .err').textContent, t('err.listEmpty'), 'says why');
     // Title is still required first.
     $('#f-title').value = ' ';
     submitForm();
@@ -518,6 +510,30 @@ suite(async () => {
       },
     ).activities[0];
     eq(m2.status, 'done', 'done once the merged list is all ticked');
+  });
+  await step('lists: marked done with items still open, it stays done after a sync and an edit', () => {
+    fresh('Done by hand');
+    const a = mk('activity', {
+      title: 'Pack',
+      status: 'doing',
+      startDate: d(-1),
+      dueDate: d(2),
+      list: [
+        { id: 'p', text: 'Pins', done: true },
+        { id: 'q', text: 'Cap', done: false },
+      ],
+    });
+    save();
+    const drive = clone(db);
+    setView('activities');
+    cycleStatus(a.id);
+    eq(a.status, 'done', 'marked done');
+    eq(mergePlans(db, drive).activities[0].status, 'done', 'stays done once synced');
+    openForm('activity', a.id);
+    $('#f-title').value = 'Pack bags';
+    submitForm();
+    eq([a.title, a.status], ['Pack bags', 'done'], 'and when its title changes');
+    deletePlan(plans.current);
   });
   await step('lists: a card with long items fits a phone', async () => {
     const a = {
@@ -684,10 +700,9 @@ suite(async () => {
     assert($('#listRows') && !$('#f-status') && !modal.querySelector('[data-to-list]'), 'items instead of status');
     eq(document.activeElement, $('#listRows .li-input'), 'the first item is ready to type');
     submitForm();
-    assert(
-      modal.open && modal.querySelector('[data-field="list"]').classList.contains('invalid'),
-      'still needs an item',
-    );
+    assert(!modal.open && !('list' in a) && a.status === 'doing', 'left empty, it stays a plain activity');
+    openForm('activity', a.id);
+    clickEl(modal.querySelector('[data-to-list]'));
     $('#listRows .li-input').value = 'Milk';
     submitForm();
     assert(isList(a) && a.list[0].text === 'Milk' && a.status === 'doing', 'saved as a list');
@@ -702,7 +717,21 @@ suite(async () => {
     assert(isListRoutine(r) && r.list[0].text === 'Neck', 'a routine becomes a list routine');
     openForm('activity', null);
     assert(!modal.querySelector('[data-to-list]'), 'not offered while choosing a new activity');
-    modal.close();
+    clickEl(modal.querySelector('[data-act-kind="once"]'));
+    clickEl(modal.querySelector('[data-to-list]'));
+    $('#f-title').value = 'Trip';
+    $('#f-dueDate').value = dateInput(d(3));
+    $('#listRows .li-input').value = 'Tent';
+    submitForm();
+    assert(isList(db.activities.find(x => x.title === 'Trip')), 'a new activity can be made a list while adding it');
+    // Without its items (whitespace counts as none) a list is an ordinary activity or routine again.
+    for (const x of [a, r]) {
+      openForm('activity', x.id);
+      [...$('#listRows').querySelectorAll('.li-input')].forEach(i => (i.value = '  '));
+      submitForm();
+      assert(!modal.open && !('list' in x) && !('listDays' in x), `${x.title}: no list any more`);
+    }
+    assert(a.status === 'doing' && isRoutine(r), 'the status and the repeat stay');
     deletePlan(plans.current);
   });
 });

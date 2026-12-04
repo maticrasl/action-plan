@@ -128,4 +128,20 @@ suite(async () => {
     assert($('#view [data-review="shift"][data-dir="1"]:not([disabled])'), 'and back');
     deletePlan(plans.current);
   });
+
+  await step('monthly: in the first week of a month a dot asks for the review of the last one', () => {
+    const was = today;
+    month();
+    journal.reviews = [];
+    setToday(() => '2026-12-05');
+    try {
+      reviewView.tab = 'week';
+      setView('review');
+      const tab = $('#view .rv-tabs [data-v="month"]');
+      assert(tab.classList.contains('has-dot') && tab.title === t('review.dotMonth'), 'on its tab');
+      assert($('.nav-item[data-view="review"]').title.includes(t('review.dotMonth')), 'and on Review');
+    } finally {
+      setToday(was);
+    }
+  });
 });

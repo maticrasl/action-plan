@@ -1,10 +1,10 @@
-/** Page tests: completion dates (feature 13 part A): stamped on save, Done on / Achieved on in the forms, the Overview's week line, the sample. */
+/** Page tests: completion dates (feature 13 part A): stamped on save, Done on / Achieved on in the forms, Today's week line, the sample. */
 suite(async () => {
   const line = () => $('#view .week-line')?.textContent;
   const err = name => modal.querySelector(`[data-field="${name}"] .err`).textContent;
   const shown = name => modal.querySelector(`[data-field="${name}"]`)?.hidden === false;
 
-  await step('done dates: ticking a step stamps today; the Overview counts the week; nothing done, no line', () => {
+  await step('done dates: ticking a step stamps today; Today counts the week; nothing done, no line', () => {
     fresh('Done dates');
     const a = mk('activity', { title: 'Buy shoes', startDate: d(-5), dueDate: d(5) });
     mk('activity', { title: 'Old step', status: 'done', startDate: d(-40), dueDate: d(-30) });
@@ -14,7 +14,7 @@ suite(async () => {
     delete old.doneAt;
     old.updatedAt = new Date(Date.now() - 30 * 864e5).toISOString();
     takeSnapshot(db);
-    setView('dashboard');
+    setView('today');
     eq(line(), undefined, 'nothing done this week: no line');
     a.status = 'done';
     save();

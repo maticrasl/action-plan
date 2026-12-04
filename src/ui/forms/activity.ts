@@ -54,7 +54,7 @@ export function activityForm(a: New<Activity>) {
     ${field('title', t('f.activity'), text('title', a.title, t(list ? 'f.listPh' : 'f.activityPh')))}
     ${field('description', t('f.details'), area('description', a.description, t('f.detailsPh')))}
     ${field('reward', t('f.reward'), text('reward', a.reward, t('f.rewardPh'), 120), esc(t('f.rewardHint')))}
-    ${list ? listEditor(list) : a.id ? `<div class="field"><button type="button" class="btn ghost" data-to-list>${t('list.make')}</button></div>` : ''}
+    ${list ? listEditor(list) : `<div class="field"><button type="button" class="btn ghost" data-to-list>${t('list.make')}</button></div>`}
     <div class="${list ? 'row2' : 'row3'}">
       ${list ? '' : field('status', t('f.status'), select('status', statusLabels(ACTIVITY_STATUS, 'activity.'), a.status || 'todo'))}
       ${field('startDate', t('f.startDate'), date('startDate', isRoutine(a) ? routineStart(a) : a.id ? a.startDate : a.startDate || today()))}
@@ -107,9 +107,10 @@ export function updateListDone() {
   b.textContent = hide ? t('list.showDone', { n }) : t('list.hideDone');
   b.setAttribute('aria-pressed', String(!hide));
 }
-// An activity or routine edited into a list (or list routine): items take the place of its status.
+// An activity or routine made into a list (or list routine): items take the place of its status.
 export function makeList(btn: HTMLElement) {
   btn.parentElement!.outerHTML = listEditor([]);
+  $('#listRows').dataset.made = '1'; // left empty, it is saved as no list after all
   const status = modal.querySelector('[data-field="status"]');
   status?.parentElement!.classList.replace('row3', 'row2');
   status?.remove();

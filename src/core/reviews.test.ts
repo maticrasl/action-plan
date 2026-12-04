@@ -1,7 +1,16 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { emptyDb, type Activity, type Db, type Goal, type State } from './model';
 import { addDays } from './routines/schedule';
-import { fixLines, focusWeek, forgotten, latestReview, reviewDot, reviewWeek, unmeasured, weekPeriod } from './reviews';
+import {
+  fixLines,
+  focusWeek,
+  forgotten,
+  latestReview,
+  reviewDots,
+  reviewWeek,
+  unmeasured,
+  weekPeriod,
+} from './reviews';
 import type { Review } from './journal';
 
 // Wednesday 2026-11-18; the week under way began Monday 2026-11-16.
@@ -169,11 +178,22 @@ describe('reviews in the journal', () => {
     expect(latestReview(list, 'week', '2026-W46')?.id).toBe('b');
     expect(latestReview(list, 'week', '2026-W44')).toBeUndefined();
   });
-  test('the dot: last week has no finished review and there is an active goal', () => {
+  test('the dots: last week, or in its first week a month, has no finished review and there is an active goal', () => {
     const src = [{ plan: 'a', data: plan({ goals: [goal('g')] }) }];
-    expect(reviewDot([], src, TODAY)).toBe(true);
-    expect(reviewDot([r('2026-W46', '2026-11-16T10:00:00Z')], src, TODAY)).toBe(false);
-    expect(reviewDot([r('2026-W46')], src, TODAY)).toBe(true); // not finished
-    expect(reviewDot([], [{ plan: 'a', data: plan({ goals: [goal('g', { status: 'paused' })] }) }], TODAY)).toBe(false);
+    const month = (period: string, doneAt?: string): Review => ({ ...r(period, doneAt), kind: 'month' });
+    const week = r('2026-W46', '2026-11-16T10:00:00Z');
+    expect(reviewDots([], src, TODAY)).toEqual(['week']);
+    expect(reviewDots([week], src, TODAY)).toEqual([]);
+    expect(reviewDots([r('2026-W46')], src, TODAY)).toEqual(['week']); // not finished
+    expect(reviewDots([], [{ plan: 'a', data: plan({ goals: [goal('g', { status: 'paused' })] }) }], TODAY)).toEqual(
+      [],
+    );
+    // 1 to 7 December: November waits for its review; from the 8th the month under way is not over.
+    const w48 = r('2026-W48', '2026-11-30T10:00:00Z');
+    expect(reviewDots([w48], src, '2026-12-01')).toEqual(['month']);
+    expect(reviewDots([], src, '2026-12-05')).toEqual(['week', 'month']);
+    expect(reviewDots([w48, month('2026-11')], src, '2026-12-05')).toEqual(['month']); // not finished
+    expect(reviewDots([w48, month('2026-11', '2026-12-01T10:00:00Z')], src, '2026-12-05')).toEqual([]);
+    expect(reviewDots([r('2026-W49', '2026-12-07T10:00:00Z')], src, '2026-12-08')).toEqual([]);
   });
 });

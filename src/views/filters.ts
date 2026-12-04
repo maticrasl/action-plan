@@ -38,6 +38,7 @@ export function categorySelect() {
 
 // The ui field holding each view's goal filter, by the goal picker's data-goal-select value.
 export const GOAL_FILTERS = {
+  dashboard: 'dashGoal',
   activity: 'activityGoal',
   map: 'mapGoal',
   timeline: 'timelineGoal',

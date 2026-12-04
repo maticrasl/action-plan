@@ -40,9 +40,9 @@ export function renderActivities() {
     <div class="toolbar">
       ${categorySelect()}
       ${goalSelect('activity', ui.activityGoal)}
-      ${hideDoneToggle()}
-      ${replanButton()}
       ${searchBox()}
+      ${replanButton()}
+      ${hideDoneToggle()}
     </div>
     ${
       routines.length

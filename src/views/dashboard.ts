@@ -1,16 +1,16 @@
-/** The overview: a summary line, what is due next, routines due today and goals in progress. */
+/** The overview: filters, what is due next, routines due today and goals in progress. */
 import { byDeadline, byDueDate, emptyState, itemCount } from '../ui/dom';
-import { t, tp } from '../i18n/index';
+import { t } from '../i18n/index';
 import { db } from '../core/state';
-import { blockers, goalProgress, hasPercent } from '../core/progress';
 import { isRoutine, type Routine } from '../core/routines/schedule';
-import { daysUntil, today } from '../core/dates';
+import { today } from '../core/dates';
 import { routineToday } from '../core/routines/keeping';
 import { ui } from '../store/state';
+import { categorySelect, goalSelect, scopeFor } from './filters';
 import { routineRow } from './routines';
 import { goalCard } from '../ui/goal-card';
 import { replanButton } from '../ui/replan';
-import { activityRow, weekLine } from './day-rows';
+import { activityRow } from './day-rows';
 import { focusCard } from './focus';
 import { purposeState } from '../store/visions';
 import { setRowPurpose } from '../ui/line-of-sight';
@@ -18,27 +18,19 @@ import { setRowPurpose } from '../ui/line-of-sight';
 export function renderDashboard() {
   if (!itemCount()) return emptyState(t('dash.emptyTitle'), t('dash.emptyText'), 'goal');
 
-  const active = db.goals.filter(g => g.status !== 'achieved' && g.status !== 'paused').sort(byDeadline);
-  // The average counts only goals with a percentage; a measured goal without a target has none.
-  const measured = active.filter(hasPercent),
-    noTarget = active.length - measured.length;
-  const avg = measured.length ? measured.reduce((s, g) => s + goalProgress(g), 0) / measured.length : 0;
-  const headline =
-    active.length && !measured.length
-      ? tp('dash.headlineNone', active.length)
-      : tp('dash.headline', active.length, { pct: `<strong>${Math.round(avg)}&nbsp;%</strong>` }) +
-        (noTarget ? ' ' + tp('dash.noTarget', noTarget) : '');
-  // Routines have no status of their own: they get their own list, and the counts leave them out.
-  const oneOff = db.activities.filter(a => !isRoutine(a));
+  const scope = scopeFor(ui.dashGoal);
+  const active = db.goals
+    .filter(g => g.status !== 'achieved' && g.status !== 'paused' && (!scope || scope.goal.has(g.id)))
+    .sort(byDeadline);
+  const activities = db.activities.filter(a => !scope || scope.activity.has(a.id));
   // Only the routines today still asks for: a set day (or a missed one to make up), or a flexible
   // routine whose week or month is not met yet; not those ticked today, resting or not running.
   const now = today();
-  const routines = db.activities.filter(
+  const routines = activities.filter(
     (a): a is Routine => isRoutine(a) && ['due', 'makeUp', 'any'].includes(routineToday(a) as string),
   );
-  const doneActs = oneOff.filter(a => a.status === 'done').length;
-  const todo = oneOff.filter(a => a.status !== 'done').sort(byDueDate);
-  const overdue = todo.filter(a => a.dueDate && daysUntil(a.dueDate)! < 0).length;
+  // Routines have no status of their own: they get their own list.
+  const todo = activities.filter(a => !isRoutine(a) && a.status !== 'done').sort(byDueDate);
   // Only active activities: collapsed, those due by today (overdue included); expanded, also the
   // others in progress.
   const due = todo.filter(a => a.dueDate && a.dueDate <= now);
@@ -51,20 +43,15 @@ export function renderDashboard() {
         }</button>`
       : '';
 
-  const waiting = todo.filter(a => blockers(a).length).length;
   const ps = purposeState();
   setRowPurpose(ps.on ? ps.root!.id : null);
   return `
+    <div class="toolbar">
+      ${categorySelect()}
+      ${goalSelect('dashboard', ui.dashGoal)}
+      ${replanButton()}
+    </div>
     ${focusCard(undefined, true)}
-    <section class="summary">
-      <p class="summary-line">${headline}</p>
-      <ul class="facts">
-        <li>${t('dash.factDone', { done: doneActs, total: oneOff.length })}</li>
-        ${overdue ? `<li class="fact-late">${tp('dash.factLate', overdue)} ${replanButton()}</li>` : ''}
-        ${waiting ? `<li class="fact-waiting">${tp('dash.factWaiting', waiting)}</li>` : ''}
-      </ul>
-      ${weekLine(now)}
-    </section>
 
     <h2 class="section-title">${t('dash.next')} <small>${next.length ? t('dash.sorted') : ''}</small></h2>
     ${
@@ -86,4 +73,3 @@ export function renderDashboard() {
     ${active.length ? `<div class="grid">${active.map(goalCard).join('')}</div>` : `<div class="empty">${t('dash.noActive')}</div>`}
   `;
 }
-

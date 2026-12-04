@@ -27,7 +27,8 @@ A new view, **Review**, in the navigation after Graphs. At its top, a switch:
 
 A small dot shows on the Review nav item when the week that ended last Sunday has no finished
 weekly review and the user has at least one active goal. It goes when that review is finished
-or when the next Sunday passes. No other reminder exists; the planned tips `week`, `month` and
+or when the next Sunday passes. From the 1st to the 7th it also shows while the month that ended has no
+finished monthly review (owner, 2026-12-05); the tab that waits has the dot too. No other reminder exists; the planned tips `week`, `month` and
 `new-year` open the matching review with their button.
 
 ## A. The weekly review
