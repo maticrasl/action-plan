@@ -179,4 +179,35 @@ suite(async () => {
     setToggle('hideDone', false);
     deletePlan(plans.current);
   });
+
+  await step('filters: the Overview shows one category or goal; each plan keeps its filters', () => {
+    fresh('Filters A');
+    const run = mk('goal', { title: 'Run', category: 'Health' }),
+      save1 = mk('goal', { title: 'Save', category: 'Money' });
+    const shoes = mk('activity', { title: 'Buy shoes', dueDate: d(0) }),
+      bank = mk('activity', { title: 'Call the bank', dueDate: d(0) });
+    rel(shoes, run, 'contributes');
+    rel(bank, save1, 'contributes');
+    save();
+    setView('dashboard');
+    const pick = (sel, v) => {
+      $(sel).value = v;
+      $(sel).dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const shown = () => [run, save1, shoes, bank].map(x => !!$(`#view [data-open="${x.id}"]`));
+    eq(shown(), [true, true, true, true], 'everything at first');
+    pick('#view [data-goal-select="dashboard"]', run.id);
+    eq(shown(), [true, false, true, false], 'one goal');
+    pick('#view [data-goal-select="dashboard"]', '');
+    pick('#view [data-category-select]', 'Money');
+    eq(shown(), [false, true, false, true], 'one category');
+    setView('timeline');
+    pick('#view [data-goal-select="timeline"]', save1.id);
+    const a = plans.current;
+    fresh('Filters B');
+    eq([ui.category, ui.timelineGoal], ['', ''], 'another plan starts without them');
+    openPlan(a);
+    eq([ui.category, ui.timelineGoal], ['Money', save1.id], 'back with the filters it was left with');
+    deletePlan(a);
+  });
 });

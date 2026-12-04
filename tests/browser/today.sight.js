@@ -34,8 +34,10 @@ suite(async () => {
       assert(!tag(plain.id), `${view}: a step serving no vision shows nothing`);
       assert(tag(daily.id)?.textContent.includes(fit.title), `${view}: the routine row too`);
     }
+    prefs.set('visionsMode', 'areas');
     tag(shoes.id).click();
     eq(ui.view, 'visions', 'the Visions view');
+    eq($('#view [data-vis-mode="tree"]').getAttribute('aria-pressed'), 'true', 'on its Tree, also after Areas');
     assert($(`.card.vision[data-open="${fit.id}"]`), 'with the card');
     assert(!modal.open, 'no form opens');
     putBack();

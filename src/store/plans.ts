@@ -3,7 +3,7 @@ import { loadJournal } from './journal';
 import { userStorage } from './users';
 import { normalize } from '../core/normalize';
 import { SYNC_COLLS, emptyDb, type Db, type Item, type ItemKind, type PlanList } from '../core/model';
-import { currentPlan, plans, plansVersion, setPlans, setPlansVersion, ui } from './state';
+import { currentPlan, noFilters, plans, plansVersion, setPlans, setPlansVersion, ui, type PlanFilters } from './state';
 import {
   keepSnapshot,
   lastTouched,
@@ -144,20 +144,27 @@ function saveActing(id: string) {
 
 // The order plans were opened in on this device (a higher number is more recent), for the plan list.
 export const planOpened = () => prefs.get<Record<string, number>>('planOpened', {});
+// The plan being left keeps its filters for when it is opened again, until the app closes.
+function keepFilters() {
+  if (!plans.current) return;
+  const keys = Object.keys(noFilters()) as (keyof PlanFilters)[];
+  ui.planFilters[plans.current] = Object.fromEntries(keys.map(k => [k, ui[k]])) as PlanFilters;
+}
+
 export function openPlan(id: string) {
   const opened = planOpened(),
     // Plans deleted since are dropped.
     kept = Object.fromEntries(Object.entries(opened).filter(([k]) => plans.list.some(p => p.id === k)));
   prefs.set('planOpened', { ...kept, [id]: Math.max(0, ...Object.values(opened)) + 1 });
+  if (plans.current !== id) keepFilters();
+  const back = ui.planFilters[id];
+  delete ui.planFilters[id];
   plans.current = id;
   setDb(readPlan(id));
   takeSnapshot(db);
   Object.assign(ui, {
-    category: '',
-    activityGoal: '',
-    mapGoal: '',
-    timelineGoal: '',
-    graphGoal: '',
+    ...noFilters(),
+    ...back,
     mapSelected: null,
     mapRel: null,
     search: '',
@@ -185,6 +192,7 @@ export const isDemo = () => currentPlan()?.demo === true;
 export function createPlan(name: string, data: Db = emptyDb(), demo = false, emoji?: string): void {
   const id = uid();
   plans.list.push({ id, name, ...(emoji ? { emoji } : {}), ...(demo ? { demo } : {}) });
+  keepFilters();
   plans.current = id;
   setDb(data);
   takeSnapshot(db); // what a new plan starts with is not an edit
@@ -212,7 +220,10 @@ export function deletePlan(id: string) {
 export function mergePlanInto(fromId: string, toId: string, remove = false) {
   if (fromId === toId) return;
   const source: Db = fromId === plans.current ? JSON.parse(JSON.stringify(db)) : readPlan(fromId);
-  if (plans.current !== toId) openPlan(toId);
+  if (plans.current !== toId) {
+    openPlan(toId);
+    Object.assign(ui, noFilters()); // what moves in must show
+  }
   const taken = new Set([...SYNC_COLLS.flatMap(c => db[c].map(x => x.id)), ...Object.keys(db.deleted || {})]);
   const ids = new Map<string, string>();
   const place = <T extends Item>(x: T): T => {

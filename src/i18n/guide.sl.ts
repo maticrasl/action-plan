@@ -372,7 +372,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
 <li><strong>Seznam</strong> – kontrolni seznam; opravljen, ko je odkljukana vsaka postavka. Odkljukane postavke so skrite; <strong>Pokaži opravljene postavke</strong> jih prikaže.</li>
 <li><strong>Rutina</strong> in <strong>Rutinski seznam</strong> – se ponavljata; glejte [[h-routines]].</li>
 </ul>
-<p>Aktivnost lahko pozneje spremenite v seznam: odprite jo in izberite <strong>Naredi seznam</strong>; rutina tako postane rutinski seznam.</p>
+<p>Aktivnost spremenite v seznam tako, da v njenem obrazcu izberete <strong>Naredi seznam</strong>; rutina tako postane rutinski seznam. Če odstranite vse postavke, je spet navadna aktivnost ali rutina.</p>
 <p>Enkratne aktivnosti in seznami so pod rutinami: najprej tiste v teku, nato za izvedbo, nato opravljene, vsake po roku. Tapnite krog na kartici, da jo premaknete naprej: Za izvedbo, V teku, Opravljeno. Na začetni datum se aktivnost sama premakne v V teku.</p>
 <p>Aktivnost povežite s cilji, h katerim <strong>prispeva</strong>, in stanji, ki jih <strong>izboljšuje</strong>. Lahko je <strong>del</strong> večje aktivnosti (podaktivnost) in je lahko <strong>odvisna od</strong> druge aktivnosti, ki mora biti opravljena prej; do takrat je prikazana kot čakajoča. »Skrij opravljeno in doseženo« skrije dokončane kartice.</p>
 <p>»Ko to opravim, …« poimenuje majhno nagrado; kartica jo pokaže, sporočilo po kljukici pa jo pove.</p>
@@ -439,7 +439,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
     title: 'Pogled nazaj',
     body: `<p><strong>Ta teden</strong> je tedenski pregled: kaj ste naredili, meritve brez vrednosti iz tega tedna, dve vrstici za pogled nazaj, kar čaka na odločitev, in ena stvar prihodnjega tedna. Od ponedeljka do četrtka gleda prejšnji teden, od petka do nedelje tekočega; s puščicami greste na druge tedne, nazaj do tedna, ko ste začeli. <strong>Zaključi pregled</strong> shrani, kar ste zapisali.</p>
 <p><strong>Ta mesec</strong> vas vpraša o ciljih, za vsakega ena kartica: nadaljujete, spremenite, zaustavite ali opustite. <strong>To leto</strong> vas vpraša o vizijah in o tem, čemu bo namenjeno naslednje leto.</p>
-<p><strong>Dnevnik opravljenega</strong> našteje, kaj ste opravili, po tednih, <strong>Pretekli pregledi</strong> pa hranijo vsak zaključen pregled, da ga lahko znova preberete. Pika pri Pogledu nazaj pomeni, da prejšnji teden še nima pregleda.</p>`,
+<p><strong>Dnevnik opravljenega</strong> našteje, kaj ste opravili, po tednih, <strong>Pretekli pregledi</strong> pa hranijo vsak zaključen pregled, da ga lahko znova preberete. Pika pri Pogledu nazaj pomeni, da pregleda še nima prejšnji teden ali, prvih sedem dni v mesecu, prejšnji mesec.</p>`,
     action: { do: 'view-review', label: 'Odpri Pogled nazaj' },
     related: ['review', 'h-today'],
   },
@@ -447,7 +447,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
     id: 'h-today',
     group: 'how',
     title: 'Danes',
-    body: `<p><strong>Danes</strong> našteje, kar je na vrsti v vseh vaših načrtih: korake z rokom danes ali zamujene in rutine, ki jih današnji dan čaka. Tu jih odkljukate, ne da bi zamenjali načrt; tapnite naslov, da ga odprete v njegovem načrtu. Na vrhu je ena stvar tega tedna: korak, ki ste ga izbrali kot najpomembnejšega. Izberete ga v meniju katerega koli koraka ali na koncu tedenskega pregleda. Nov teden se začne brez nje.</p>`,
+    body: `<p><strong>Danes</strong> našteje, kar je na vrsti v vseh vaših načrtih: korake z rokom danes ali zamujene in rutine, ki jih današnji dan čaka. Tu jih odkljukate, ne da bi zamenjali načrt; tapnite naslov, da ga odprete v njegovem načrtu. Na vrhu je ena stvar tega tedna: korak, seznam ali rutina, ki ste jo izbrali kot najpomembnejšo. Izberete jo v njenem meniju ali na koncu tedenskega pregleda. Nov teden se začne brez nje. Vrstica »Ta teden« prešteje, kaj ste opravili od ponedeljka: korake, dneve rutin, vrednosti in dosežene cilje; tapnite jo za dnevnik opravljenega.</p>`,
     action: { do: 'view-today', label: 'Odpri Danes' },
     related: ['h-overview', 'review'],
   },
@@ -455,7 +455,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
     id: 'h-overview',
     group: 'how',
     title: 'Pregled',
-    body: `<p>Pregled je stran za večino dni: koliko ste v povprečju napredovali pri aktivnih ciljih, aktivnosti z rokom do danes ali zamujene (»Prikaži vse« doda še ostale v teku), rutine, ki jih današnji dan še čakajo, in vaši aktivni cilji. Tu kljukate, ne da bi šli kam drugam. Vrstica »Ta teden« prešteje, kaj ste opravili od ponedeljka: korake, dneve rutin, vrednosti in dosežene cilje; tapnite jo za dnevnik opravljenega. Opravljen korak ali dosežen cilj si zapomni dan; spremenite ga v njegovem obrazcu pod Opravljeno dne ali Doseženo dne, na primer ko v ponedeljek zapišete, kar ste naredili v petek. Pregled pokaže en načrt; Danes pokaže isto za vse.</p>`,
+    body: `<p>Pregled je stran za večino dni: aktivnosti z rokom do danes ali zamujene (»Prikaži vse« doda še ostale v teku), rutine, ki jih današnji dan še čakajo, in vaši aktivni cilji. Tu kljukate, ne da bi šli kam drugam. Na vrhu izberite kategorijo ali cilj, da vidite samo, kar sodi zraven. Opravljen korak ali dosežen cilj si zapomni dan; spremenite ga v njegovem obrazcu pod Opravljeno dne ali Doseženo dne, na primer ko v ponedeljek zapišete, kar ste naredili v petek. Pregled pokaže en načrt; Danes pokaže isto za vse.</p>`,
     action: { do: 'view-dashboard', label: 'Odpri Pregled' },
   },
   {

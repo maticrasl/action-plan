@@ -3,7 +3,7 @@ import { esc } from '../ui/dom';
 import { t, type TextKey } from '../i18n/index';
 import { prefs } from '../store/prefs';
 import { addReview, journal, updateReview } from '../store/journal';
-import { latestReview } from '../core/reviews';
+import { latestReview, reviewDots } from '../core/reviews';
 import { todaySources } from './focus';
 import type { Review } from '../core/journal';
 import { firstItemDay } from '../core/guidance/tip-facts';
@@ -39,11 +39,18 @@ export function firstUse() {
 // The earliest period the arrows reach: the one of the first use, or the current review if that is earlier.
 export const firstPeriod = (ofFirstUse: string, current: string) => (ofFirstUse < current ? ofFirstUse : current);
 
-export const tabsHtml = () =>
-  `<div class="chips rv-tabs" role="group" aria-label="${esc(t('review.tabs'))}">${TABS.map(
+// What a dot says, by the review that waits.
+export const DOT_TEXT = { week: 'review.dot', month: 'review.dotMonth' } as const;
+
+// A tab has a dot while the period that ended has no finished review.
+export const tabsHtml = () => {
+  const dots = reviewDots(journal.reviews, reviewSources(), today());
+  const dot = (k: ReviewTab) => dots.find(d => d === k);
+  return `<div class="chips rv-tabs" role="group" aria-label="${esc(t('review.tabs'))}">${TABS.map(
     k =>
-      `<button type="button" class="chip ${reviewView.tab === k ? 'active' : ''}" data-review="tab" data-v="${k}" aria-pressed="${reviewView.tab === k}">${t(`review.tab.${k}` as TextKey)}</button>`,
+      `<button type="button" class="chip ${reviewView.tab === k ? 'active' : ''}${dot(k) ? ' has-dot' : ''}"${dot(k) ? ` title="${esc(t(DOT_TEXT[dot(k)!]))}"` : ''} data-review="tab" data-v="${k}" aria-pressed="${reviewView.tab === k}">${t(`review.tab.${k}` as TextKey)}</button>`,
   ).join('')}</div>`;
+};
 
 // The title with arrows to earlier and later periods; there is nothing to review after the current one
 // or before the plans were first used.

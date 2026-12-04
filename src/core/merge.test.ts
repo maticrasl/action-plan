@@ -395,6 +395,20 @@ describe('mergeActivity: lists', () => {
       3,
     );
   });
+  test('a list marked done with items still open stays done; one done by its ticks still follows them', () => {
+    const item = (id: string, done: boolean, at: string) => ({ id, text: id, done, at });
+    const list = (status: Activity['status'], updatedAt: string, a: boolean, b: boolean) =>
+      act({ id: 'l', status, updatedAt, list: [item('a', a, updatedAt), item('b', b, updatedAt)] });
+    // Marked done with an item still open: stays done, whichever way round the copies meet.
+    const byHand = list('done', '2026-11-03', true, false),
+      before = list('doing', '2026-11-02', true, false);
+    expect(mergeActivity(byHand, before).status).toBe('done');
+    expect(mergeActivity(before, byHand).status).toBe('done');
+    expect(mergeActivity(byHand, copy(byHand)).status).toBe('done');
+    // Done by its ticks, and the other copy has one more item to do: in progress.
+    const more = { ...before, list: [...before.list!, item('c', false, '2026-11-02')] };
+    expect(mergeActivity(list('done', '2026-11-03', true, true), more).status).toBe('doing');
+  });
 });
 
 describe('mergePlans', () => {

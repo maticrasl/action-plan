@@ -21,7 +21,8 @@ import { renderGuide } from './guide';
 import { renderReview } from './review';
 import { renderToday } from './today';
 import { todaySources } from './focus';
-import { reviewDot } from '../core/reviews';
+import { DOT_TEXT } from './review-frame';
+import { reviewDots } from '../core/reviews';
 import { journal } from '../store/journal';
 import { today } from '../core/dates';
 import { wantRender } from '../ui/render';
@@ -62,11 +63,13 @@ export function render() {
     .querySelectorAll<HTMLElement>('.nav-item')
     .forEach(b => b.classList.toggle('active', b.dataset.view === ui.view));
   $('#navMore').classList.toggle('active', !!$(`.nav-extra[data-view="${ui.view}"]`));
-  // The dot on Review (feature 14): the week that ended last Sunday has no finished review.
-  const dot = reviewDot(journal.reviews, todaySources(), today());
+  // The dot on Review (feature 14): the week or the month that ended has no finished review.
+  const dots = reviewDots(journal.reviews, todaySources(), today()),
+    dot = dots.length > 0;
   document.querySelectorAll<HTMLElement>('.nav-item[data-view="review"], #navMore').forEach(b => {
     b.classList.toggle('has-dot', dot);
-    if (b.dataset.view) b.title = dot ? `${t('nav.review')} · ${t('review.dot')}` : t('nav.review');
+    if (b.dataset.view)
+      b.title = dot ? `${t('nav.review')} · ${dots.map(k => t(DOT_TEXT[k])).join(' · ')}` : t('nav.review');
   });
   $('#helpBtn').setAttribute('aria-pressed', String(ui.view === 'guide'));
   closeCtxMenu();

@@ -2,7 +2,7 @@
 import { dayNum, dayStr } from '../../core/days';
 import { addDays, lastOccurrence } from '../../core/routines/schedule';
 import { findEntity } from '../../core/relations';
-import { $, viewEl } from '../../ui/dom';
+import { $, scrollBox, viewEl } from '../../ui/dom';
 import { ui } from '../../store/state';
 import { fmtRel, fmtSpan, today } from '../../core/dates';
 import { t } from '../../i18n/index';
@@ -20,10 +20,11 @@ import { endOf, fixedEnd, tlGrip } from './render';
    from one of its grips only that date. With a mouse the drag starts once the pointer moves; on touch
    screens (where dragging scrolls) after a long-press, and a long-press let go without moving still
    opens the menu. The bar follows whole days as it goes; the dates are saved when it is let go, and
-   Esc puts it back. */
+   Esc puts it back. Held at the left or right edge of the screen, the bar scrolls the timeline along. */
 
 // A bar being dragged: which end (edge '' for both), its dates before, how many days it may move either way,
-// where the pointer went down and is now (cy), whether a long-press has picked it up (armed), and the days moved.
+// where the pointer went down and is now (cx, cy), how far it has scrolled the timeline (scrolled),
+// whether a long-press has picked it up (armed), and the days moved.
 interface TlDrag {
   id: string;
   kind: ItemKind;
@@ -34,13 +35,16 @@ interface TlDrag {
   hi: number;
   x: number;
   y: number;
+  cx: number;
   cy?: number;
+  scrolled: number;
   pointerId: number;
   touch: boolean;
   armed: boolean;
   moved: boolean;
   days: number;
   timer?: ReturnType<typeof setTimeout>;
+  scroller?: ReturnType<typeof setInterval>;
   target?: HTMLElement;
 }
 export let tlDrag: TlDrag | null = null;
@@ -117,8 +121,35 @@ export function showTlDragTip(d: TlDrag, s: ISODate, e: ISODate) {
   tip.style.top = `${Math.max(8, top)}px`;
 }
 
+// The days moved so far: by the pointer, and by the timeline scrolled under it.
+function followPointer(d: TlDrag) {
+  const days = clamp(Math.round((d.cx - d.x + d.scrolled) / ui.tlPx), d.lo, d.hi);
+  if (days === d.days) return;
+  d.days = days;
+  previewTlDrag(d);
+}
+
+// Near the left or right edge of what shows (past the fixed column), the timeline scrolls that way,
+// faster nearer the edge.
+const EDGE = 48,
+  EDGE_STEP = 16;
+function edgeScroll(d: TlDrag) {
+  const wrap = $('.tl-scroll');
+  if (!wrap) return;
+  const box = scrollBox(wrap),
+    r = box.getBoundingClientRect(),
+    left = Math.max(r.left, $('.tl-corner')?.getBoundingClientRect().right ?? r.left),
+    over = Math.max(0, d.cx - (r.right - EDGE)) || Math.min(0, d.cx - (left + EDGE));
+  if (!over) return;
+  const was = box.scrollLeft;
+  box.scrollLeft += Math.round(clamp(over / EDGE, -1, 1) * EDGE_STEP);
+  d.scrolled += box.scrollLeft - was;
+  followPointer(d);
+}
+
 export function startTlDrag(d: TlDrag) {
   d.moved = true;
+  d.scroller = setInterval(() => edgeScroll(d), 16);
   $('.tl-scroll')?.classList.add('tl-dragging', d.edge ? 'tl-resizing' : 'tl-moving');
   getSelection()!.removeAllRanges();
 }
@@ -128,6 +159,7 @@ export function endTlDrag(keep: boolean) {
   const d = tlDrag;
   if (!d) return;
   clearTimeout(d.timer);
+  clearInterval(d.scroller);
   tlDrag = null;
   tlDragClick = d.moved || d.armed;
   $('.tl-scroll')?.classList.remove('tl-dragging', 'tl-resizing', 'tl-moving');
@@ -173,6 +205,8 @@ export function listenTlDrag() {
       hi: to - Math.max(...ends),
       x: e.clientX,
       y: e.clientY,
+      cx: e.clientX,
+      scrolled: 0,
       pointerId: e.pointerId,
       touch: e.pointerType !== 'mouse',
       armed: false,
@@ -192,20 +226,17 @@ export function listenTlDrag() {
   document.addEventListener('pointermove', e => {
     const d = tlDrag;
     if (!d || e.pointerId !== d.pointerId) return;
-    const dx = e.clientX - d.x;
+    d.cx = e.clientX;
     d.cy = e.clientY;
     if (!d.moved) {
-      const far = Math.hypot(dx, e.clientY - d.y);
+      const far = Math.hypot(d.cx - d.x, e.clientY - d.y);
       // A finger that moves before the long-press is up scrolls the timeline as usual.
       if (d.touch && !d.armed) return far > 10 && endTlDrag(false);
       if (far < 4) return;
       startTlDrag(d);
       if (!d.days) previewTlDrag(d);
     }
-    const days = clamp(Math.round(dx / ui.tlPx), d.lo, d.hi);
-    if (days === d.days) return;
-    d.days = days;
-    previewTlDrag(d);
+    followPointer(d);
   });
   document.addEventListener('pointerup', e => {
     const d = tlDrag;

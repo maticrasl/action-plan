@@ -31,16 +31,7 @@ suite(async () => {
     );
     assert(!card.querySelector('.tag.bad, .tag.warn') && goalState(g) !== 'late', 'no deadline: never late');
     setView('dashboard');
-    eq($('.summary-line').textContent, tp('dash.headlineNone', 1), 'no goal with a target');
-    // With a second goal that has one, the average counts that one and names the other.
-    mk('goal', { ...SMART, title: 'Measured', current: '4', startDate: d(-5), deadline: d(30) });
-    save();
-    render();
-    const line = $('.summary-line').textContent;
-    assert(
-      line.startsWith(tp('dash.headline', 2, { pct: '40 %' })) && line.endsWith(tp('dash.noTarget', 1)),
-      'the average counts goals with a target: ' + line,
-    );
+    assert($(`#view .card.goal[data-open="${g.id}"]`), 'on the Overview too');
     deletePlan(plans.current);
   });
 

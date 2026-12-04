@@ -47,7 +47,7 @@ A new view, **Today**, first in the navigation.
   as the same rows with the week strip.
 - **Later this week**: steps due tomorrow up to seven days from now, folded by default with a
   count. The fold is remembered.
-- **This week** line at the bottom: as on the Overview (13), counted over all plans.
+- **This week** line at the bottom (13), counted over all plans.
 - Everything can be ticked here: the status circle, a list's items (through its form), a
   routine's days, the amount popover when a tick asks "how much?". Ticking never switches plan.
 - Tapping a title opens the item's form. If the item is in another plan, the app opens that

@@ -11,7 +11,7 @@ suite(async () => {
   const toastText = () => $('#toast').firstChild?.textContent;
 
   await step(
-    'review: the Overview line opens it; empty plan shows the empty text; last in the nav, after Today',
+    'review: the This week line on Today opens it; empty plan shows the empty text; last in the nav, after Today',
     () => {
       fresh('Review A');
       reviewView.tab = 'log'; // the done log is its own tab (feature 14)
@@ -24,6 +24,8 @@ suite(async () => {
       a.status = 'done';
       save();
       setView('dashboard');
+      assert(!$('#view .week-line, #view .summary'), 'the Overview has no statistics');
+      setView('today');
       $('#view .week-line').click();
       eq(ui.view, 'review', 'the line opens Review');
     },

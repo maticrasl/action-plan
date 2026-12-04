@@ -8,6 +8,7 @@ import { allPlansData, purposeState, reachedVisions, servingGoals } from '../sto
 import { unservedVisions } from '../core/line-of-sight';
 import { fmtDay, today } from '../core/dates';
 import { setView } from '../ui/nav';
+import { prefs } from '../store/prefs';
 import type { Vision } from '../core/model';
 import { modeSwitch, renderAreas, visionsMode } from './areas';
 
@@ -85,8 +86,9 @@ function unservedLine(u: Unserved | undefined) {
   return `<div class="vis-unserved"><p class="meta">${esc(text)}</p><button type="button" class="btn" data-los-next="${esc(u.vision.id)}">${t('los.next')}</button></div>`;
 }
 
-// From a vision tag on a row or card: the Visions view, with that vision's card in view.
+// From a vision tag on a row or card: the Visions view's Tree, with that vision's card in view.
 export function showVision(id: string) {
+  prefs.set('visionsMode', 'tree');
   setView('visions');
   $(`.card.vision[data-open="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center' });
 }

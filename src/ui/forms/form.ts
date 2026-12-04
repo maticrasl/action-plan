@@ -20,7 +20,7 @@ import { askClosing } from '../closing';
 import { saveVisions } from '../../store/visions';
 import { goalErrors, ownMetric, smartCheck } from '../../core/progress';
 import { addEntry, convertState, deleteEntry, entriesOf, isCumulative, recordMeasurement } from '../../core/cumulative';
-import { checkedOn, dayItemsDone, followList, setCheckin, tickable } from '../../core/routines/checkins';
+import { checkedOn, dayItemsDone, doneByHand, followList, setCheckin, tickable } from '../../core/routines/checkins';
 import { dropRoutineDeps } from '../../core/normalize';
 import { achievedDay, doneDay } from '../../core/done-log';
 import { save } from '../../store/plans';
@@ -378,7 +378,9 @@ export function submitForm() {
           done: r.querySelector<HTMLInputElement>('.li-check')!.checked,
         }))
         .filter(i => i.text);
-    if (list && !list.length) return showErrors({ list: t('err.listEmpty') });
+    // Without items an activity is no list; a new list is asked for its first one.
+    const noList = !!list && !list.length;
+    if (noList && !existing && !rows.dataset.made) return showErrors({ list: t('err.listEmpty') });
     if (!startDate) return showErrors({ startDate: t('err.startRequired') });
     const { repeat, dueDate = v.dueDate, errors } = readRepeat(v, startDate);
     if (errors) return showErrors(errors);
@@ -401,7 +403,13 @@ export function submitForm() {
     const reward = (v.reward || '').trim().slice(0, 120);
     if (reward) a.reward = reward;
     else delete a.reward;
-    if (list) {
+    if (noList) {
+      // Its items are remembered as removed: another device's copy must not bring them back into a later list.
+      a.list?.forEach(i => ((a.droppedItems ||= {})[i.id] = 1));
+      delete a.list;
+      delete a.listDays;
+    } else if (list) {
+      const byHand = Array.isArray(a.list) && doneByHand(a as WithList);
       // Only items that changed get a new time; removed ones are remembered for sync. A list
       // routine's items are ticked per day instead (listDays).
       if (repeat) list.forEach(i => (i.done = false));
@@ -424,7 +432,9 @@ export function submitForm() {
           if (tickable(a, iso) && !checkedOn(a, iso) && dayItemsDone(a as WithList, iso) === a.list!.length)
             setCheckin(a, iso, true);
         });
-      if (!repeat) followList(a as WithList);
+      // Marked done with items still open, it stays done until an item is added or its tick changes.
+      const sameTicks = a.list.every(i => before.has(i.id) && !!before.get(i.id)!.done === i.done);
+      if (!repeat && !(byHand && sameTicks)) followList(a as WithList);
     }
     if (!repeat && a.status === 'done' && doneOn && doneOn !== wasDone) a.doneAt = doneOn;
     applyNotes(a);

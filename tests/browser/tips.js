@@ -14,7 +14,7 @@ const noStepsPlan = (title = 'Learn the piano') => {
 };
 
 suite(async () => {
-  await step('tips: no-steps on the Overview under the summary, and on Goals; not on Activities', () => {
+  await step('tips: no-steps on the Overview under the filters, and on Goals; not on Activities', () => {
     const g = noStepsPlan();
     setView('dashboard');
     assert(tipCard(), 'a card on the Overview');
@@ -22,7 +22,7 @@ suite(async () => {
     eq(getComputedStyle(tipCard()).borderLeftColor, getComputedStyle($('#view .tip .tip-bulb .glass')).fill, 'rule and bulb share the tip yellow');
     eq(tipCard().dataset.tipKey, `no-steps:${g.id}`, 'keyed to the goal');
     assert(tipCard().textContent.includes('“Learn the piano” has no steps yet'), 'names the goal');
-    assert(tipCard().previousElementSibling?.classList.contains('summary'), 'right under the summary');
+    assert(tipCard().previousElementSibling?.classList.contains('toolbar'), 'right under the filters');
     setView('goals');
     assert(tipCard(), 'on the view it is about');
     setView('activities');

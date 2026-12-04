@@ -38,7 +38,7 @@ suite(async () => {
       late3();
       for (const v of ['dashboard', 'activities', 'timeline']) assert(btnIn(v), `on ${v}`);
       setView('dashboard');
-      assert($('.fact-late [data-replan]'), 'at the end of the late fact');
+      assert($('#view .toolbar [data-replan]'), 'beside the filters');
       eq($('[data-replan]').textContent, t('replan.btn'), 'its words');
     },
   );

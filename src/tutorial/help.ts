@@ -16,7 +16,6 @@ export const EDGE = 16;
 type TipKey = { [K in TextKey]: K extends `help.tip.${infer T}` ? T : never }[TextKey];
 
 export const HELP_TIPS: { sel: string; key: TipKey; where?: InsertPosition }[] = [
-  { sel: '.summary-line', key: 'summary', where: 'beforeend' },
   { sel: '[data-category-select]', key: 'categories' },
   { sel: '.card.goal .smart', key: 'smart' },
   { sel: '.trail-ends', key: 'trail', where: 'beforeend' },

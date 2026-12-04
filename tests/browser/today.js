@@ -170,6 +170,27 @@ suite(async () => {
     assert($('#view .focus-card').textContent.includes('Fix the tap'), 'chosen');
   });
 
+  await step('today: the picker offers lists and running routines too, named as such', () => {
+    const list = mk('activity', { title: 'Pack the bag', dueDate: d(3), list: [{ id: 'p', text: 'Pins' }] });
+    const run = mk('activity', { title: 'Morning run', repeat: { every: 1, unit: 'day' }, startDate: d(-3) });
+    mk('activity', { title: 'Old run', repeat: { every: 1, unit: 'day' }, startDate: d(-9), dueDate: d(-2) });
+    save();
+    openFocusPicker();
+    const rows = () => [...$('#focusPickDlg').querySelectorAll('.pick-step')].map(b => b.textContent);
+    assert(
+      rows().some(x => x.startsWith('Pack the bag' + t('f.actKind.list'))),
+      'a list: ' + rows(),
+    );
+    const at = text => rows().findIndex(x => x.startsWith(text));
+    assert(at('Morning run' + t('f.actKind.routine')) > at('Pack the bag'), 'a routine, after the steps: ' + rows());
+    assert(!rows().some(x => x.includes('Old run')), 'not one that has ended');
+    $(`#focusPickDlg [data-pick-id="${run.id}"]`).click();
+    setView('today');
+    assert($(`#view .focus-card .routine-row[data-open="${run.id}"]`), 'chosen, with its week strip');
+    db.activities = db.activities.filter(a => a.id !== list.id && a.id !== run.id && a.title !== 'Old run');
+    save();
+  });
+
   await step("today: the focus's plan deleted, or last week's focus: an empty card, no error", () => {
     const b = plans.list.find(p => p.name === 'Today B').id;
     journal.focus = { ...journal.focus, week: addDays(journal.focus.week, -7) };
