@@ -220,7 +220,10 @@ export function deletePlan(id: string) {
 export function mergePlanInto(fromId: string, toId: string, remove = false) {
   if (fromId === toId) return;
   const source: Db = fromId === plans.current ? JSON.parse(JSON.stringify(db)) : readPlan(fromId);
-  if (plans.current !== toId) openPlan(toId);
+  if (plans.current !== toId) {
+    openPlan(toId);
+    Object.assign(ui, noFilters()); // what moves in must show
+  }
   const taken = new Set([...SYNC_COLLS.flatMap(c => db[c].map(x => x.id)), ...Object.keys(db.deleted || {})]);
   const ids = new Map<string, string>();
   const place = <T extends Item>(x: T): T => {

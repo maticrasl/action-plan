@@ -23,7 +23,7 @@ import { endOf, fixedEnd, tlGrip } from './render';
    Esc puts it back. Held at the left or right edge of the screen, the bar scrolls the timeline along. */
 
 // A bar being dragged: which end (edge '' for both), its dates before, how many days it may move either way,
-// where the pointer went down and is now (cx, cy), how far the timeline was scrolled at the start (sx),
+// where the pointer went down and is now (cx, cy), how far it has scrolled the timeline (scrolled),
 // whether a long-press has picked it up (armed), and the days moved.
 interface TlDrag {
   id: string;
@@ -37,7 +37,7 @@ interface TlDrag {
   y: number;
   cx: number;
   cy?: number;
-  sx: number;
+  scrolled: number;
   pointerId: number;
   touch: boolean;
   armed: boolean;
@@ -123,9 +123,7 @@ export function showTlDragTip(d: TlDrag, s: ISODate, e: ISODate) {
 
 // The days moved so far: by the pointer, and by the timeline scrolled under it.
 function followPointer(d: TlDrag) {
-  const wrap = $('.tl-scroll');
-  if (!wrap) return;
-  const days = clamp(Math.round((d.cx - d.x + scrollBox(wrap).scrollLeft - d.sx) / ui.tlPx), d.lo, d.hi);
+  const days = clamp(Math.round((d.cx - d.x + d.scrolled) / ui.tlPx), d.lo, d.hi);
   if (days === d.days) return;
   d.days = days;
   previewTlDrag(d);
@@ -143,7 +141,9 @@ function edgeScroll(d: TlDrag) {
     left = Math.max(r.left, $('.tl-corner')?.getBoundingClientRect().right ?? r.left),
     over = Math.max(0, d.cx - (r.right - EDGE)) || Math.min(0, d.cx - (left + EDGE));
   if (!over) return;
+  const was = box.scrollLeft;
   box.scrollLeft += Math.round(clamp(over / EDGE, -1, 1) * EDGE_STEP);
+  d.scrolled += box.scrollLeft - was;
   followPointer(d);
 }
 
@@ -206,7 +206,7 @@ export function listenTlDrag() {
       x: e.clientX,
       y: e.clientY,
       cx: e.clientX,
-      sx: scrollBox(scroll).scrollLeft,
+      scrolled: 0,
       pointerId: e.pointerId,
       touch: e.pointerType !== 'mouse',
       armed: false,

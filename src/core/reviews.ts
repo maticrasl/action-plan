@@ -135,12 +135,15 @@ export const latestReview = (reviews: Review[], kind: Review['kind'], period: st
     .sort((a, b) => b.doneAt!.localeCompare(a.doneAt!))[0];
 
 // The dots on the Review item and its tabs: with an active goal, the week that ended last Sunday has no
-// finished review; and from the 1st to the 7th, neither has the month that ended (reviewMonth).
+// finished review; and from the 1st to the 7th, neither has the month that ended (reviewMonth), if one of
+// those goals is from before its end.
 export function reviewDots(reviews: Review[], sources: PlanSource[], now: ISODate): ('week' | 'month')[] {
-  if (!sources.some(s => s.data.goals.some(g => g.status === 'active'))) return [];
+  const active = sources.flatMap(s => s.data.goals.filter(g => g.status === 'active'));
+  if (!active.length) return [];
   const out: ('week' | 'month')[] = [],
     month = reviewMonth(now);
   if (!latestReview(reviews, 'week', weekPeriod(addDays(mondayOf(now), -7)))) out.push('week');
-  if (month < now.slice(0, 7) && !latestReview(reviews, 'month', month)) out.push('month');
+  const had = active.some(g => (g.createdAt || '').slice(0, 7) <= month);
+  if (month < now.slice(0, 7) && had && !latestReview(reviews, 'month', month)) out.push('month');
   return out;
 }

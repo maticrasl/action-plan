@@ -19,7 +19,7 @@ Read `README.md` first (decision 7, voice rules, seen flags, demo marker).
  └───────────────────────────────────────────────────────────────┘
 ```
 
-- **Where.** On the Overview, under the summary (under the walkthrough card if that is there).
+- **Where.** On the Overview, under the filters (under the walkthrough card if that is there).
   Also at the top of the one view the tip is about (the "View" column below), so that someone
   who lives in Activities sees it too. Same tip in both places; never two tips at once.
 - **Buttons.**

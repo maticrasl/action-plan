@@ -533,6 +533,26 @@ suite(async () => {
     $('#f-title').value = 'Pack bags';
     submitForm();
     eq([a.title, a.status], ['Pack bags', 'done'], 'and when its title changes');
+    a.list.push({ id: 'r', text: 'Bib', done: false });
+    save();
+    openForm('activity', a.id);
+    $('#listRows [data-li-row="r"] [data-li-del]').click();
+    submitForm();
+    eq([a.list.length, a.status], [2, 'done'], 'and when an open item is removed');
+    // All items removed and a new list made: the other device's old items stay away.
+    const old = clone(db);
+    openForm('activity', a.id);
+    [...$('#listRows').querySelectorAll('.li-input')].forEach(i => (i.value = ''));
+    submitForm();
+    openForm('activity', a.id);
+    clickEl(modal.querySelector('[data-to-list]'));
+    $('#listRows .li-input').value = 'Tent';
+    submitForm();
+    eq(
+      mergePlans(db, old).activities[0].list.map(i => i.text),
+      ['Tent'],
+      'removed items do not come back',
+    );
     deletePlan(plans.current);
   });
   await step('lists: a card with long items fits a phone', async () => {

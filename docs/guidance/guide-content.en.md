@@ -571,8 +571,7 @@ Action: Open Graphs
 
 ### `h-overview` · Overview
 
-The Overview is the page for most days: how far along your active goals are on average, the
-activities due by today or overdue (“Show all” adds the others in progress), the routines today
+The Overview is the page for most days: the activities due by today or overdue (“Show all” adds the others in progress), the routines today
 still asks for, and your active goals. Tick things here without going anywhere else.
 
 Action: Open the Overview

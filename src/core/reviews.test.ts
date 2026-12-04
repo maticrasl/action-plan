@@ -194,6 +194,9 @@ describe('reviews in the journal', () => {
     expect(reviewDots([], src, '2026-12-05')).toEqual(['week', 'month']);
     expect(reviewDots([w48, month('2026-11')], src, '2026-12-05')).toEqual(['month']); // not finished
     expect(reviewDots([w48, month('2026-11', '2026-12-01T10:00:00Z')], src, '2026-12-05')).toEqual([]);
+    // A goal added in December: there was no November to review.
+    const added = [{ plan: 'a', data: plan({ goals: [goal('g', { createdAt: '2026-12-03' })] }) }];
+    expect(reviewDots([w48], added, '2026-12-05')).toEqual([]);
     expect(reviewDots([r('2026-W49', '2026-12-07T10:00:00Z')], src, '2026-12-08')).toEqual([]);
   });
 });

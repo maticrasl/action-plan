@@ -1,6 +1,5 @@
-/** Pieces the Overview and Today share: a step's row and the This week line. */
+/** A step's row, as the Overview and Today show it, and Today's This week line. */
 import { PlanSource } from '../core/today';
-import { db } from '../core/state';
 import { doneLog, weekCounts } from '../core/done-log';
 import { addDays, weekday } from '../core/routines/schedule';
 import { t, tp } from '../i18n/index';
@@ -12,8 +11,8 @@ import { isList, listDone } from '../core/routines/checkins';
 import { listFold, listOpen, listTicks } from './routines';
 import { stepTag } from '../ui/line-of-sight';
 
-// What this plan (or `sources`, on Today) finished since Monday (feature 13); nothing at all when nothing was.
-export function weekLine(now: string, sources: PlanSource[] = [{ plan: '', data: db }]) {
+// What the plans in `sources` finished since Monday (feature 13); nothing at all when nothing was.
+export function weekLine(now: string, sources: PlanSource[]) {
   const entries = doneLog(sources, addDays(now, -weekday(now)), now);
   const c = weekCounts(entries);
   const parts = [

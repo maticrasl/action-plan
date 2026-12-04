@@ -13,7 +13,7 @@ Needs `17-undo-trash-snapshots.md` (session A, for Undo).
 **Move late steps…** appears when the open plan has at least one late one-time activity or
 list:
 
-- on the Overview, at the end of the fact "3 running late",
+- on the Overview, beside the filters,
 - in Activities, beside "Hide done and achieved",
 - on the Timeline's toolbar,
 - in the weekly review's "Fix the plan" (14),

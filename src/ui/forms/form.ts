@@ -404,18 +404,12 @@ export function submitForm() {
     if (reward) a.reward = reward;
     else delete a.reward;
     if (noList) {
+      // Its items are remembered as removed: another device's copy must not bring them back into a later list.
+      a.list?.forEach(i => ((a.droppedItems ||= {})[i.id] = 1));
       delete a.list;
       delete a.listDays;
-      delete a.droppedItems;
     } else if (list) {
-      // Marked done with items still open, it stays done while no tick changes.
-      const ticks = () =>
-          a.list
-            ?.map(i => i.id + !!i.done)
-            .sort()
-            .join(),
-        ticksWere = ticks(),
-        byHand = Array.isArray(a.list) && doneByHand(a as WithList);
+      const byHand = Array.isArray(a.list) && doneByHand(a as WithList);
       // Only items that changed get a new time; removed ones are remembered for sync. A list
       // routine's items are ticked per day instead (listDays).
       if (repeat) list.forEach(i => (i.done = false));
@@ -438,7 +432,9 @@ export function submitForm() {
           if (tickable(a, iso) && !checkedOn(a, iso) && dayItemsDone(a as WithList, iso) === a.list!.length)
             setCheckin(a, iso, true);
         });
-      if (!repeat && !(byHand && ticks() === ticksWere)) followList(a as WithList);
+      // Marked done with items still open, it stays done until an item is added or its tick changes.
+      const sameTicks = a.list.every(i => before.has(i.id) && !!before.get(i.id)!.done === i.done);
+      if (!repeat && !(byHand && sameTicks)) followList(a as WithList);
     }
     if (!repeat && a.status === 'done' && doneOn && doneOn !== wasDone) a.doneAt = doneOn;
     applyNotes(a);
