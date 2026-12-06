@@ -28,6 +28,7 @@ import { removeMeasurement } from './graphs/states';
 import { removeEntry, setGraphScale } from './graphs/sums';
 import { fillWork } from './graphs/working';
 import { foldAllTl, toggleTlFold } from './timeline/rows';
+import { barByName } from './timeline/drag';
 import { openStateValue } from '../ui/state-value';
 import { openReplan } from '../ui/replan';
 import { openDiscovery } from '../ui/discovery';
@@ -85,8 +86,13 @@ viewEl.addEventListener('click', e => {
     return;
   }
   if (!el) {
-    // Clicking empty space in the map clears what is selected there.
-    if ((e.target as HTMLElement).closest('.map-wrap, .tl-scroll') && (ui.mapSelected || ui.mapRel)) {
+    // Clicking empty space in the map clears what is selected there; in the timeline, anywhere in the
+    // view (its filters bar too) but on a control.
+    const target = e.target as HTMLElement,
+      empty =
+        target.closest('.map-wrap, .tl-scroll') ||
+        (ui.view === 'timeline' && !target.closest('button, a, input, select, textarea, label, summary, dialog'));
+    if (empty && (ui.mapSelected || ui.mapRel)) {
       ui.mapSelected = ui.mapRel = null;
       render();
     }
@@ -182,7 +188,7 @@ function act(el: HTMLElement, e: MouseEvent) {
     lastNodeClick = e.detail > 0 && !double ? { id: node, t: now } : { id: null, t: 0 };
     ui.mapRel = null;
     // In the timeline, clicking the bar itself (the part that changes) also lets its dates be dragged.
-    const dates = !!(e.target as HTMLElement).closest('.tl-bar, .tl-milestone, .tl-grip');
+    const dates = !!(e.target as HTMLElement).closest('.tl-bar, .tl-milestone, .tl-grip') || !!barByName(e);
     if (double) {
       ui.mapSelected = node;
       render();

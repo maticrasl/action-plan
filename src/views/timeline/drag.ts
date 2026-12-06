@@ -181,9 +181,23 @@ export function tlDragTouchMove(e: TouchEvent) {
   if (tlDrag?.armed && e.cancelable) e.preventDefault();
 }
 
+// A row's name, in its bar or beside it, lets presses through (to the grips it may cover at the view's
+// edges), so a press on it lands on the bar or on the empty track. Either way it counts as one on the bar
+// (or milestone): the bar is returned when the point is over the name.
+export function barByName(e: MouseEvent): HTMLElement | null {
+  const row = (e.target as Element).closest('.tl-row'),
+    name = row?.querySelector('.tl-bar-label');
+  if (!name) return null;
+  const r = name.getBoundingClientRect();
+  const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  return over ? row!.querySelector<HTMLElement>('.tl-bar, .tl-milestone') : null;
+}
+
 export function listenTlDrag() {
   viewEl.addEventListener('pointerdown', e => {
-    const el = (e.target as Element).closest<HTMLElement>('[data-tl-drag]'),
+    const el =
+        (e.target as Element).closest<HTMLElement>('[data-tl-drag]') ||
+        barByName(e)?.closest<HTMLElement>('[data-tl-drag]'),
       ent = el && findEntity(el.dataset.tlDrag!);
     if (!ent || (e.pointerType === 'mouse' && e.button !== 0) || tlDrag) return;
     const { kind, item } = ent,

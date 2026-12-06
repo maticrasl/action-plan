@@ -7,7 +7,7 @@ import { requestRender as render } from '../../ui/render';
 import { linkDrag } from './link';
 import { press, setPress } from './menu';
 import { MAP } from './layout';
-import { endTlDrag, tlDrag } from '../timeline/drag';
+import { barByName, endTlDrag, tlDrag } from '../timeline/drag';
 import { TL } from '../timeline/render';
 import { zoomGraph } from '../graphs/points';
 
@@ -240,6 +240,7 @@ export function listenZoom() {
       e.pointerType === 'mouse' &&
       e.button === 0 &&
       !(e.target as Element).closest('[data-map-node],[data-tl-drag]') &&
+      !barByName(e)?.closest('[data-tl-drag]') && // the selected bar's name drags the bar
       (e.target as Element).closest<HTMLElement>(ZOOM_SEL);
     if (!wrap) return;
     const box = scrollBox(wrap),

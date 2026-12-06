@@ -374,4 +374,91 @@ suite(async () => {
     eq(box.scrollLeft, at, 'stops once let go');
     deletePlan(plans.current);
   });
+
+  await step("timeline: a press on the selected bar's name, in it or beside it, moves its dates too", async () => {
+    fresh('Drag by name');
+    const long = mk('activity', { title: 'Long', startDate: d(1), dueDate: d(40) }),
+      short = mk('activity', { title: 'Short one with a long name', startDate: d(3), dueDate: d(3) });
+    save();
+    ui.tlPx = TL.ZOOM.week;
+    setView('timeline');
+    const at = (el, type, x, y, Ev = PointerEvent) =>
+      el.dispatchEvent(
+        new Ev(type, {
+          bubbles: true,
+          cancelable: true,
+          detail: 1,
+          pointerId: 6,
+          pointerType: 'mouse',
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    for (const [a, inside] of [
+      [long, true],
+      [short, false],
+    ]) {
+      ui.mapSelected = ui.tlDates = null;
+      lastNodeClick = { id: null, t: 0 };
+      render();
+      const name = () => $(`[data-tl-node="${a.id}"] .tl-title`);
+      name().scrollIntoView({ block: 'center', inline: 'center' });
+      eq(!!name().closest('.tl-bar-label.in'), inside, `${a.title}: name ${inside ? 'in' : 'beside'} its bar`);
+      let r = name().getBoundingClientRect(),
+        x = r.left + 4,
+        y = r.top + r.height / 2;
+      // As the browser sends them: down and up where the press was, then the click.
+      const press = (moves = 0) => {
+        const el = document.elementFromPoint(x, y);
+        at(el, 'pointerdown', x, y);
+        for (let k = 1; k <= moves; k++) at(document, 'pointermove', x + k * ui.tlPx, y);
+        at(document, 'pointerup', x + moves * ui.tlPx, y);
+        at(el, 'click', x + moves * ui.tlPx, y, MouseEvent);
+        return new Promise(res => setTimeout(res, 20)); // what the press leaves settles before the next
+      };
+      await press();
+      eq([ui.mapSelected, ui.tlDates], [a.id, a.id], `${a.title}: a click on its name offers its dates`);
+      r = name().getBoundingClientRect();
+      x = r.left + 4;
+      y = r.top + r.height / 2;
+      const start = a.startDate,
+        box = scrollBox($('.tl-scroll')),
+        left = box.scrollLeft;
+      await press(3);
+      eq([ui.mapSelected, ui.tlDates], [a.id, a.id], `${a.title}: still selected after the drag`);
+      eq(box.scrollLeft, left, `${a.title}: the timeline does not pan along`);
+      eq(dayNum(a.startDate) - dayNum(start), 3, `${a.title}: dragged by its name, it moves`);
+    }
+    deletePlan(plans.current);
+  });
+
+  await step('timeline: a tap anywhere but an item or a control deselects, the filters bar too', () => {
+    fresh('Deselect');
+    mk('goal', { title: 'G', category: 'Home', startDate: today(), deadline: d(20) });
+    const a = mk('activity', { title: 'Act', startDate: today(), dueDate: d(5) });
+    save();
+    setView('timeline');
+    // As a tap: a press first, then the click.
+    const tap = el => {
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch' }));
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    };
+    const pick = () => {
+      ui.mapSelected = ui.tlDates = a.id;
+      render();
+    };
+    pick();
+    tap($('#view .toolbar'));
+    eq([ui.mapSelected, ui.tlDates], [null, null], 'the filters bar');
+    pick();
+    tap($('#view .toolbar select'));
+    eq(ui.mapSelected, a.id, 'not a filter itself');
+    tap($('#view .sel-desc') || $('#view > p.meta'));
+    eq(ui.mapSelected, null, 'below the timeline');
+    pick();
+    tap(viewEl);
+    eq(ui.mapSelected, null, 'the page around it');
+    deletePlan(plans.current);
+  });
 });
