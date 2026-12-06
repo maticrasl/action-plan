@@ -551,8 +551,7 @@ Activities sit under the goals they contribute to. Arrows are dependencies, red 
 overdue time, and routines with set days show each day as done, missed or to come.
 
 Tap a bar to select it, then drag the bar to move its dates or one end to change only that
-date (on a touch screen, long-press first); its name counts as part of the bar. Tap anywhere
-else to deselect it. ▾ beside a goal folds its rows away. Pinch or
+date (on a touch screen, long-press first). ▾ beside a goal folds its rows away. Pinch or
 Ctrl + scroll changes the scale. The toolbar’s “Move late steps…” re-dates
 every overdue bar in one go.
 
