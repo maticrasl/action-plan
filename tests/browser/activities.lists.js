@@ -205,9 +205,10 @@ suite(async () => {
     eq(by('Pins').at, pinsAt, 'saving unchanged keeps the times');
     const r = resetProgress(db).activities.find(x => x.id === a.id);
     assert(r.list.every(i => !i.done && !i.at) && !r.droppedItems, 'reset clears ticks, times and removals');
-    assert(
-      !('droppedItems' in normalize({ activities: [{ id: 'z', title: 'Z', droppedItems: { x: 1 } }] }).activities[0]),
-      'removals without a list dropped on import',
+    eq(
+      normalize({ activities: [{ id: 'z', title: 'Z', droppedItems: { x: 1 } }] }).activities[0].droppedItems,
+      { x: 1 },
+      'removals without a list kept on import (Q-020): a later list must not get them back',
     );
   });
   await step('lists: ticked items move below the rest, on the card and in the form', () => {
