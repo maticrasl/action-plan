@@ -309,6 +309,16 @@
       db.relations.push({ id: uid(), from: w.id, to: g1.id, type: 'measures' }, { id: uid(), from: e.id, to: g2.id, type: 'measures' });
       save();
     },
+    // Lists (Q-020): one with an item removed, and one emptied, as the activity form leaves them: no
+    // list, its items remembered as removed so another device's copy cannot bring them back.
+    lists() {
+      const at = '2026-11-15T10:00:00.000Z';
+      db.activities.push(
+        { id: uid(), title: 'Pack for the trip', status: 'doing', startDate: day(-3), list: [{ id: 'li1', text: 'Tent', done: true, at }, { id: 'li2', text: 'Stove', done: false, at }], droppedItems: { li3: 1 } },
+        { id: uid(), title: 'Buy groceries', status: 'todo', startDate: day(-1), droppedItems: { li4: 1, li5: 1 } },
+      );
+      save();
+    },
     // Life areas (docs/specs/2026-11-23-life-areas.md): a vision with an area, a goal with a category, the
     // Areas side chosen and an area hidden.
     areas() {

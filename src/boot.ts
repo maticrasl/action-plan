@@ -7,6 +7,7 @@ import { saveUsers, userStorage, users } from './store/users';
 import { STORAGE_KEY, prefs } from './store/prefs';
 import { freshUi, setPlans, ui, type ViewName } from './store/state';
 import { PLANS_KEY, load } from './store/plans';
+import { restoreFilters } from './store/plan-filters';
 import { setOtherPlansCache } from './store/visions';
 import { drive } from './sync/drive';
 import { syncState } from './sync/sync';
@@ -54,7 +55,7 @@ export function bootUser() {
     TL.MAX,
   );
   ui.mapScale = clamp(Number(prefs.get('mapScale', 1)) || 1, MAP.MIN_SCALE, MAP.MAX_SCALE);
-  ui.category = typeof prefs.get('category') === 'string' ? prefs.get<string>('category') : '';
+  restoreFilters();
   ui.help = prefs.get<unknown>('help', false) === true;
   ui.navCollapsed = prefs.get<unknown>('navCollapsed', false) === true;
   applyNavCollapsed();

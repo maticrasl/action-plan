@@ -19,6 +19,7 @@ import './views/events';
 import { emptyDb } from './core/model';
 import { setDb } from './core/state';
 import { on } from './store/events';
+import { rememberFilters } from './store/plan-filters';
 import { keepStorage } from './store/persist';
 import { JOURNAL_KEY, loadJournal } from './store/journal';
 import { scheduleSync } from './sync/sync';
@@ -53,6 +54,8 @@ onRendered(decorateWalk);
 onRendered(decorateTips);
 setAskTip(askForTip);
 onRendered(decorateDemo);
+// Each plan's filters are kept for good: whatever a draw shows is what the plan opens with next.
+onRendered(rememberFilters);
 // Through the live bindings: offerWelcome can be replaced (setOfferWelcome), as the suite does.
 connectSync({ enterUser: (id: string) => enterUser(id), offerWelcome: () => offerWelcome() });
 // Storage and sync reach the screen only through these.
