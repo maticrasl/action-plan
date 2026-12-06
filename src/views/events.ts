@@ -163,7 +163,6 @@ function act(el: HTMLElement, e: MouseEvent) {
   }
   if (el.dataset.category !== undefined) {
     ui.category = ui.category === el.dataset.category ? '' : el.dataset.category;
-    prefs.set('category', ui.category);
     return render();
   }
   if (el.dataset.mapZoom) {
@@ -237,7 +236,6 @@ viewEl.addEventListener('change', e => {
   if (sel.matches('[data-log-scope]')) setLogScope(sel.value);
   if (sel.matches('[data-category-select]')) {
     ui.category = sel.value;
-    prefs.set('category', ui.category);
     render();
   }
 });

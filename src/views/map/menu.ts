@@ -179,7 +179,6 @@ export const SHOW_IN: Record<ItemKind, ViewName[]> = {
 export function showIn(view: ViewName, id: string) {
   const { kind, item } = findEntity(id)!;
   revealIn(view, kind, item);
-  prefs.set('category', ui.category);
   if (view === 'map' || view === 'timeline') Object.assign(ui, { mapSelected: id, mapRel: null });
   setView(view);
   const el =

@@ -60,7 +60,7 @@ suite(async () => {
     reset({ category: 'Home' });
     show(won.id, 'goals');
     eq(filters(), ['Work', 'all', false, '', '', '', ''], 'own category, all statuses');
-    eq(prefs.get('category'), 'Work', 'the category is remembered, like a chip tap');
+    eq(prefs.get('planFilters')[plans.current]?.category, 'Work', 'the category is remembered, like a chip tap');
     assert($(`.card[data-open="${won.id}"]`).classList.contains('flash'), 'goal card shown and flashing');
     // Filters that do not hide it stay: Work and active for an active Work goal.
     setView('map');
@@ -208,6 +208,11 @@ suite(async () => {
     eq([ui.category, ui.timelineGoal], ['', ''], 'another plan starts without them');
     openPlan(a);
     eq([ui.category, ui.timelineGoal], ['Money', save1.id], 'back with the filters it was left with');
+    enterUser(currentUser().id); // the app closed and opened again
+    eq([plans.current, ui.category, ui.timelineGoal], [a, 'Money', save1.id], 'kept after the app closes');
+    pick('#view [data-category-select]', '');
+    enterUser(currentUser().id);
+    eq(ui.category, '', 'a filter taken off stays off');
     deletePlan(a);
   });
 });

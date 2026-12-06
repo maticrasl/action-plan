@@ -23,7 +23,7 @@ suite(async () => {
     assert(cat && !$('.cat-chips'), 'categories are a dropdown in the toolbar');
     cat.value = 'Health';
     cat.dispatchEvent(new Event('change', { bubbles: true }));
-    assert(ui.category === 'Health' && prefs.get('category') === 'Health');
+    assert(ui.category === 'Health' && prefs.get('planFilters')[plans.current]?.category === 'Health');
     eq($('[data-category-select]').value, 'Health', 'shown picked after the redraw');
     const n = $('#view').querySelectorAll('.card.goal').length;
     $('[data-category-select]').value = '';

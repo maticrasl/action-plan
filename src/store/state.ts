@@ -31,7 +31,6 @@ export type PlanFilters = ReturnType<typeof noFilters>;
 export interface Ui extends PlanFilters {
   view: ViewName;
   goalFilter: 'all' | GoalStatus; // the goals view's status chips
-  planFilters: Record<string, PlanFilters>; // those of the plans left since the app opened, by plan id
   hideDone: boolean;
   hideVisions: boolean;
   nextAll: boolean; // the overview's "Show all": also the activities in progress that are not due
@@ -55,7 +54,6 @@ export const freshUi = (): Ui => ({
   view: 'dashboard',
   goalFilter: 'active',
   ...noFilters(),
-  planFilters: {},
   hideDone: false,
   hideVisions: false,
   nextAll: false,
