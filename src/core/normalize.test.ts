@@ -191,6 +191,23 @@ describe('normalize', () => {
   });
 });
 
+describe('list items removed', () => {
+  const act = (extra: object) => normalize({ activities: [{ id: 'a1', title: 'A', status: 'todo', ...extra }] }).activities[0];
+
+  test('an emptied list keeps the record of its removed items, so a later list does not get them back', () => {
+    expect(act({ droppedItems: { li4: 1 } }).droppedItems).toEqual({ li4: 1 });
+    expect(act({ list: [], droppedItems: { li4: 1 } }).droppedItems).toEqual({ li4: 1 });
+  });
+
+  test('a record that is not an object is dropped', () => {
+    for (const bad of [null, 'li4', ['li4'], 3]) expect(act({ droppedItems: bad }), String(bad)).not.toHaveProperty('droppedItems');
+  });
+
+  test('list days without a list are still dropped', () => {
+    expect(act({ listDays: { '2026-11-01': { li1: true } } })).not.toHaveProperty('listDays');
+  });
+});
+
 describe('resetProgress', () => {
   test('strips progress and keeps the structure', () => {
     const { data } = progressPlan();

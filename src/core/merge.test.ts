@@ -348,6 +348,13 @@ describe('mergeActivity: lists', () => {
     expect([phone.list!.length, laptop.list!.length, phone.droppedItems]).toEqual([4, 2, undefined]);
   });
 
+  test('a list emptied, loaded again and made a list later does not get the old items back (Q-020)', () => {
+    const emptied: Activity = { ...base, updatedAt: '2099-01-03', droppedItems: { s: 1, g: 1, h: 1, t: 1 } },
+      loaded = normalize({ activities: [emptied] }).activities[0],
+      again: Activity = { ...loaded, updatedAt: '2099-01-04', list: [it('n', 'New', false, '2099-01-04')] };
+    expect(mergeActivity(phone, again).list!.map(i => i.id)).toEqual(['n']);
+  });
+
   test('a removal on one side wins over the other side ticking the item', () => {
     const ticked = {
       ...phone,

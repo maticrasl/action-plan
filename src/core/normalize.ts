@@ -77,8 +77,8 @@ export function normalize(input: unknown): Db {
     if (typeof a.reward !== 'string') delete a.reward;
     if (Array.isArray(a.list)) a.list = a.list.filter(i => i && safeId(i.id) && typeof i.text === 'string');
     else delete a.list;
-    if (!a.list || !a.droppedItems || typeof a.droppedItems !== 'object' || Array.isArray(a.droppedItems))
-      delete a.droppedItems;
+    // Kept without a list too: an emptied list's items must not come back from another device (Q-020).
+    if (!a.droppedItems || typeof a.droppedItems !== 'object' || Array.isArray(a.droppedItems)) delete a.droppedItems;
     if (!a.list || !a.listDays || typeof a.listDays !== 'object' || Array.isArray(a.listDays)) delete a.listDays;
   });
   [...d.goals, ...d.activities, ...d.states].forEach(normalizeNotes);

@@ -93,6 +93,16 @@ this clock is not followed, so one badly wrong clock does not move every later s
 keeps the old rule. Folded map bands and the tip switch keep the plain clock. Fields and file shape
 are unchanged, so older versions read the same data.
 
+**An emptied list keeps its record of removed items (Q-020, 2026-12-06).** An activity without
+items is no list, but its `droppedItems` stays when a plan loads (`normalize`), so a device that
+has not synced since cannot bring the old items back once it is made a list again. An older
+version drops the record on load, as before. Fixture: `lists`.
+
+**Filters are kept per plan, on each device (Q-019, 2026-12-06).** The category and each view's
+goal filter are kept for good, by plan id, in the device preference `planFilters`
+(`store/plan-filters.ts`); they are not synced. The one device-wide `category` preference before
+it is taken over once for the open plan and then removed.
+
 ## Tests and speed
 
 **Page tests stay in-page.** The old suite was fast and thorough; it was split by feature
