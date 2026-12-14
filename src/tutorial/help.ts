@@ -22,7 +22,7 @@ export const HELP_TIPS: { sel: string; key: TipKey; where?: InsertPosition }[] =
   { sel: '.gr-card:not(:has(.gr-scale)) .gr-value', key: 'stateValue' },
   { sel: '.cu-add', key: 'addAmount' },
   { sel: '.check', key: 'check' },
-  { sel: '.rt-items-head .label', key: 'routineList', where: 'beforeend' },
+  { sel: '.rt-items > .rt-items-head .label', key: 'routineList', where: 'beforeend' },
   { sel: ':not(.rt-items) > .li-ticks', key: 'list', where: 'beforebegin' },
   { sel: '.routines-title', key: 'routines', where: 'beforeend' },
   { sel: '.routine-list', key: 'routineToday', where: 'beforebegin' },

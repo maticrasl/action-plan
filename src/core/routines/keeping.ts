@@ -84,8 +84,8 @@ export function notDueYet(a: Routine, now: ISODate = today()): boolean {
 
 // Grey (todo) until the first day a tick is due and in a period that asks for none (every other week);
 // otherwise due (yellow), done (green) or late (red): the owner's rule, Q-017. Late lasts until the
-// next tick, across the start of a new week or month. A daily routine is green once today's due
-// day is ticked; others once their period is met.
+// next tick, across the start of a new week or month. A daily routine is green once ticked since
+// its last due day (today, or on a day off after it); others once their period is met.
 export function routineState(a: Routine): NodeState {
   const now = today();
   if (a.dueDate && a.dueDate < now) return 'done';
@@ -95,12 +95,13 @@ export function routineState(a: Routine): NodeState {
   if (p.met) return 'done';
   if (notDueYet(a, now)) return 'todo';
   if (isLate(a, p, now)) return 'late';
-  if (!isFlexible(a) && sched(a).unit === 'day') return checkedOn(a, lastDueDay(a, now)) ? 'done' : 'doing';
+  if (!isFlexible(a) && sched(a).unit === 'day')
+    return daysBetween(lastDueDay(a, now), now).some(d => checkedOn(a, d)) ? 'done' : 'doing';
   return p.target ? 'doing' : 'todo';
 }
 
 // Behind and not ticked since: a fixed routine's last due day before today missed, or a flexible one
-// behind in this period or the one before it.
+// behind in this period or the one before it (unless that one was cut short by the start).
 function isLate(a: Routine, p: PeriodProgress, now: ISODate): boolean {
   const ticked = (from: ISODate) => daysBetween(from, now).some(d => checkedOn(a, d));
   if (!isFlexible(a)) {
@@ -110,7 +111,7 @@ function isLate(a: Routine, p: PeriodProgress, now: ISODate): boolean {
   const behind = behindSince(a, p, now);
   if (behind) return !ticked(behind);
   const before = periodProgress(a, addDays(p.from, -1));
-  if (before.to < routineStart(a)) return false;
+  if (before.met || before.from < routineStart(a)) return false;
   const was = behindSince(a, before, before.to);
   return !!was && !ticked(was);
 }

@@ -21,11 +21,10 @@ import {
 import { REL_TYPES, VISION_RELS } from '../../core/model';
 import { purposeState, reachedVisions } from '../../store/visions';
 import { chainOf, findEntity, relLabel } from '../../core/relations';
-import { fmtRel } from '../../core/dates';
+import { fmtRel, today } from '../../core/dates';
 import { isRoutine, periodUnit } from '../../core/routines/schedule';
 import { periodProgress, routineStreak } from '../../core/routines/keeping';
 import { dayItemsDone, isList, isListRoutine, listDone } from '../../core/routines/checkins';
-import { today } from '../../core/dates';
 import { periodText, streakText } from '../../ui/text';
 import { fmtNum, isNum } from '../../core/util';
 import { save } from '../../store/plans';
@@ -55,10 +54,17 @@ export const glowDefs = (W: number, H: number) =>
 export const roundedRect = (x0: number, y0: number, x1: number, y1: number, r: number) =>
   `M${x0 + r},${y0} H${x1 - r} A${r},${r} 0 0 1 ${x1},${y0 + r} V${y1 - r} A${r},${r} 0 0 1 ${x1 - r},${y1} H${x0 + r} A${r},${r} 0 0 1 ${x0},${y1 - r} V${y0 + r} A${r},${r} 0 0 1 ${x0 + r},${y0} Z`;
 
-// A list's items as dots along the bottom of its box, the done ones filled; closer together when many.
+const MAX_PIPS = 24; // more items than this show as a bar: the dots would run together
+// A list's items as dots along the bottom of its box, the done ones filled; closer together when many,
+// and a bar like a goal's when too many.
 function mapPips(done: number, total: number) {
   const { NW, NH } = MAP,
     step = Math.min(9, (NW - 28) / Math.max(1, total - 1));
+  if (total > MAX_PIPS) {
+    const y = NH - 8,
+      end = 14 + ((NW - 28) * done) / total;
+    return `<g class="li-pips li-bar"><line class="node-track" x1="14" x2="${NW - 14}" y1="${y}" y2="${y}"></line>${done ? `<line class="node-progress" x1="14" x2="${end.toFixed(1)}" y1="${y}" y2="${y}"></line>` : ''}</g>`;
+  }
   const dots = Array.from(
     { length: total },
     (_, k) => `<circle${k < done ? ' class="on"' : ''} cx="${(16 + k * step).toFixed(1)}" cy="${NH - 9}" r="3"></circle>`,

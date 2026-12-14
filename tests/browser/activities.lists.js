@@ -765,6 +765,12 @@ suite(async () => {
       dueDate: d(0),
       list: ['a', 'b', 'c'].map((id, k) => ({ id, text: id, done: !k })),
     });
+    save();
+    setView('activities');
+    setHelp(true);
+    assert(!$('[data-help-tip="routineList"]'), 'help: a one-off list gets no routine-list tip');
+    assert($('[data-help-tip="list"]'), 'help: it gets the list tip');
+    setHelp(false);
     const r = mk('activity', {
       title: 'Morning',
       startDate: d(-3),
@@ -785,6 +791,15 @@ suite(async () => {
     setView('map');
     eq(dots($(`#view [data-map-node="${a.id}"]`)), one, 'map: on the list’s box');
     eq(dots($(`#view [data-map-node="${r.id}"]`)), [false, false], 'map: on the routine’s box');
+    const long = mk('activity', {
+      title: 'Move house',
+      status: 'doing',
+      list: Array.from({ length: 30 }, (_, k) => ({ id: 'm' + k, text: 'm' + k, done: k < 10 })),
+    });
+    save();
+    render();
+    const box = $(`#view [data-map-node="${long.id}"]`);
+    assert(box.querySelector('.li-bar .node-progress') && !box.querySelector('circle'), 'map: thirty items as a bar');
     setView('timeline');
     assert(!$('#view .li-pips'), 'none on the timeline');
     deletePlan(plans.current);

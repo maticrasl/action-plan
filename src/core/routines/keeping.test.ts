@@ -148,6 +148,17 @@ describe('the late rule: late only until ticked again', () => {
     expect(routineState(second)).toBe('done');
     onDay(TUE);
     expect(routineState(second)).toBe('doing');
+    // A missed due day made good with a tick on the rest day after it: green, nothing is due today.
+    const caught = routine({ every: 2, unit: 'day' }, { startDate: '2026-10-30', checkins: ticks('2026-11-04') });
+    onDay('2026-11-04');
+    expect(routineState(caught)).toBe('done');
+  });
+
+  test('a first period cut short by the start is not carried into the next one', () => {
+    // Three times a week from Saturday: two days cannot hold three ticks.
+    const late = routine({ every: 1, unit: 'week', times: 3 }, { startDate: SAT });
+    onDay('2026-11-09');
+    expect(routineState(late)).toBe('doing');
   });
 
   test('flexible: a period that fell behind stays late into the next one until a tick', () => {
