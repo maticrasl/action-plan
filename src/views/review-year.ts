@@ -177,7 +177,7 @@ export function renderYearReview() {
     ],
   ];
   return `<article class="rv-page" data-rv-kind="year" data-period="${period}">
-    ${headHtml(t('review.year.title', { year: period }), period < now.slice(0, 4), period > firstYear())}
+    ${headHtml(t('review.year.title', { year: period }), period < now.slice(0, 4), period > firstYear(), !!kept)}
     ${parts.map(([title, lead, body], i) => sectionHtml(i + 1, title, lead, body)).join('')}
     ${finishHtml(kept, period, iso => fmtDay(iso.slice(0, 10), { day: 'numeric', month: 'long' }))}
   </article>`;

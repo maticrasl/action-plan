@@ -369,7 +369,7 @@ export const guideEn = [
     body: `<p>An activity is a step. When you add one, choose its kind:</p>
 <ul>
 <li><strong>One-time activity</strong> – done once.</li>
-<li><strong>List</strong> – a checklist; done when every item is ticked. Ticked items are hidden; <strong>Show completed items</strong> brings them back.</li>
+<li><strong>List</strong> – a checklist; done when every item is ticked. Ticked items are hidden; <strong>Show completed items</strong> brings them back. A dot for each item, green once ticked, shows how far a list is on its card, on the Overview, on Today and on the map.</li>
 <li><strong>Routine</strong> and <strong>Routine list</strong> – repeat; see [[h-routines]].</li>
 </ul>
 <p>To turn an activity into a list, choose <strong>Make it a list</strong> in its form; a routine becomes a routine list. Remove all the items and it is an ordinary activity or routine again.</p>
@@ -386,7 +386,7 @@ export const guideEn = [
     title: 'Routines',
     body: `<p>A routine is an activity that repeats. Under “Repeats” choose a number of times per week or month, specific days, or “Custom…” for every few days, weeks, months or years, a day of the month, or a weekday such as the second Friday. “Ends” sets a last day or a number of times.</p>
 <p>Tick a routine on its <strong>week strip</strong>, in Activities or on the Overview. Days outlined in blue are due; grey hatched days were missed; today is ringed. The arrows beside the strip go to earlier weeks, so you can tick what you forgot. The green tag is your streak.</p>
-<p>A routine’s colour: grey until the first day it is due and in a period that asks for nothing (the off week of an every-other-week routine); otherwise yellow while this period still needs a tick, green once it is ticked (on an earlier day of the same week, month or year too, if missed days can be made up), red when it is late.</p>
+<p>A routine’s colour: grey until the first day it is due and in a period that asks for nothing (the off week of an every-other-week routine); otherwise yellow while this period still needs a tick, green once it is ticked (on an earlier day of the same week, month or year too, if missed days can be made up), red when it is late. A daily routine goes by the day: green once today is ticked. Red stays until your next tick, also when a new week or month begins.</p>
 <p>A routine is late only until you tick it again. With <strong>“A missed day can be made up on another day”</strong> switched on, a tick on any other day stands in for a missed one.</p>
 <p>In Activities the most urgent routines come first: late ones, then those due today, then the rest by the next day they are due. Routines already done for this period, and those not running, come last.</p>
 <p>A <strong>routine list</strong> is a checklist that starts afresh each time, such as a morning routine; ticking its last item ticks the day.</p>
@@ -439,7 +439,7 @@ export const guideEn = [
     title: 'Review',
     body: `<p><strong>This week</strong> is the weekly review: what you did, the measurements with no value from the week, two lines to look back, what needs a decision, and next week’s one thing. Monday to Thursday it looks at last week, Friday to Sunday at the week under way; the arrows go to other weeks, back as far as the week you started. <strong>Finish review</strong> keeps what you wrote.</p>
 <p><strong>This month</strong> asks about your goals, one card each: keep going, change it, pause it or let it go. <strong>This year</strong> asks about your visions and what the next year is for.</p>
-<p><strong>Done log</strong> lists what you finished, week by week, and <strong>Past reviews</strong> keeps every review you finished, to read again. A dot on Review means last week has no review yet, or, in the first seven days of a month, last month.</p>`,
+<p><strong>Done log</strong> lists what you finished, week by week, and <strong>Past reviews</strong> keeps every review you finished, to read again. A dot on Review means last week has no review yet, or, in the first seven days of a month, last month. A week, month or year whose review you finished shows green, with a tick.</p>`,
     action: { do: 'view-review', label: 'Open Review' },
     related: ['review', 'h-today'],
   },

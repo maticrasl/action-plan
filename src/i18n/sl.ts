@@ -368,6 +368,7 @@ export const sl: Language = {
     'review.toast.week': 'Pregled je narejen. Se vidimo prihodnji teden.',
     'review.toast': 'Pregled je narejen.',
     'review.doneOn': 'Narejeno {date}',
+    'review.finished': 'pregled končan',
     'review.edit': 'Uredi',
     'review.save': 'Shrani',
     'review.empty': 'Ni še česa pregledati. Dodajte cilj in se vrnite ob koncu tedna.',

@@ -369,7 +369,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
     body: `<p>Aktivnost je korak. Ko jo dodate, izberite njeno vrsto:</p>
 <ul>
 <li><strong>Enkratna aktivnost</strong> – narejena enkrat.</li>
-<li><strong>Seznam</strong> – kontrolni seznam; opravljen, ko je odkljukana vsaka postavka. Odkljukane postavke so skrite; <strong>Pokaži opravljene postavke</strong> jih prikaže.</li>
+<li><strong>Seznam</strong> – kontrolni seznam; opravljen, ko je odkljukana vsaka postavka. Odkljukane postavke so skrite; <strong>Pokaži opravljene postavke</strong> jih prikaže. Pika za vsako postavko, zelena, ko je odkljukana, pokaže, koliko je seznam opravljen: na kartici, v Pregledu, v Danes in na zemljevidu.</li>
 <li><strong>Rutina</strong> in <strong>Rutinski seznam</strong> – se ponavljata; glejte [[h-routines]].</li>
 </ul>
 <p>Aktivnost spremenite v seznam tako, da v njenem obrazcu izberete <strong>Naredi seznam</strong>; rutina tako postane rutinski seznam. Če odstranite vse postavke, je spet navadna aktivnost ali rutina.</p>
@@ -386,7 +386,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
     title: 'Rutine',
     body: `<p>Rutina je aktivnost, ki se ponavlja. Pri »Ponavljanje« izberite število ponovitev na teden ali mesec, določene dni ali »Po meri …« za vsakih nekaj dni, tednov, mesecev ali let, dan v mesecu ali dan v tednu, na primer drugi petek. »Konec« določi zadnji dan ali število ponovitev.</p>
 <p>Rutino odkljukate na njenem <strong>tedenskem traku</strong>, v Aktivnostih ali na Pregledu. Modro obrobljeni dnevi so na vrsti; sivo črtkani so bili zamujeni; današnji dan je obkrožen. Puščici ob traku vodita v prejšnje tedne, da odkljukate, kar ste pozabili. Zelena oznaka je vaš niz.</p>
-<p>Barva rutine: siva do prvega dne, ko je na vrsti, in v obdobju, ko ni na vrsti (prosti teden rutine na vsaka dva tedna); sicer rumena, dokler v tem obdobju še čaka na kljukico, zelena, ko je odkljukana (tudi na zgodnejši dan istega tedna, meseca ali leta, če je zamujeni dan mogoče nadoknaditi), in rdeča, ko je zamujena.</p>
+<p>Barva rutine: siva do prvega dne, ko je na vrsti, in v obdobju, ko ni na vrsti (prosti teden rutine na vsaka dva tedna); sicer rumena, dokler v tem obdobju še čaka na kljukico, zelena, ko je odkljukana (tudi na zgodnejši dan istega tedna, meseca ali leta, če je zamujeni dan mogoče nadoknaditi), in rdeča, ko je zamujena. Dnevna rutina gre po dnevih: zelena, ko je današnji dan odkljukan. Rdeča ostane do naslednje kljukice, tudi ko se začne nov teden ali mesec.</p>
 <p>Rutina je zamujena le, dokler je spet ne odkljukate. Če je vklopljeno <strong>»Zamujeni dan je mogoče nadoknaditi na drug dan«</strong>, kljukica na kateri drug dan nadomesti zamujenega.</p>
 <p>V Aktivnostih so najnujnejše rutine na vrhu: najprej zamujene, nato tiste, ki so na vrsti danes, nato ostale po dnevu, ko bodo naslednjič na vrsti. Rutine, opravljene za to obdobje, in tiste, ki ne tečejo, so na koncu.</p>
 <p><strong>Rutinski seznam</strong> je kontrolni seznam, ki se vsakič začne znova, na primer jutranja rutina; ko odkljukate njegovo zadnjo postavko, je odkljukan dan.</p>
@@ -439,7 +439,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
     title: 'Pogled nazaj',
     body: `<p><strong>Ta teden</strong> je tedenski pregled: kaj ste naredili, meritve brez vrednosti iz tega tedna, dve vrstici za pogled nazaj, kar čaka na odločitev, in ena stvar prihodnjega tedna. Od ponedeljka do četrtka gleda prejšnji teden, od petka do nedelje tekočega; s puščicami greste na druge tedne, nazaj do tedna, ko ste začeli. <strong>Zaključi pregled</strong> shrani, kar ste zapisali.</p>
 <p><strong>Ta mesec</strong> vas vpraša o ciljih, za vsakega ena kartica: nadaljujete, spremenite, zaustavite ali opustite. <strong>To leto</strong> vas vpraša o vizijah in o tem, čemu bo namenjeno naslednje leto.</p>
-<p><strong>Dnevnik opravljenega</strong> našteje, kaj ste opravili, po tednih, <strong>Pretekli pregledi</strong> pa hranijo vsak zaključen pregled, da ga lahko znova preberete. Pika pri Pogledu nazaj pomeni, da pregleda še nima prejšnji teden ali, prvih sedem dni v mesecu, prejšnji mesec.</p>`,
+<p><strong>Dnevnik opravljenega</strong> našteje, kaj ste opravili, po tednih, <strong>Pretekli pregledi</strong> pa hranijo vsak zaključen pregled, da ga lahko znova preberete. Pika pri Pogledu nazaj pomeni, da pregleda še nima prejšnji teden ali, prvih sedem dni v mesecu, prejšnji mesec. Teden, mesec ali leto, katerega pregled ste zaključili, je zelen in označen s kljukico.</p>`,
     action: { do: 'view-review', label: 'Odpri Pogled nazaj' },
     related: ['review', 'h-today'],
   },

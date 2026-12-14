@@ -83,7 +83,9 @@ export function notDueYet(a: Routine, now: ISODate = today()): boolean {
 }
 
 // Grey (todo) until the first day a tick is due and in a period that asks for none (every other week);
-// otherwise due, done or late (the owner's rule, Q-017).
+// otherwise due (yellow), done (green) or late (red): the owner's rule, Q-017. Late lasts until the
+// next tick, across the start of a new week or month. A daily routine is green once ticked since
+// its last due day (today, or on a day off after it); others once their period is met.
 export function routineState(a: Routine): NodeState {
   const now = today();
   if (a.dueDate && a.dueDate < now) return 'done';
@@ -91,17 +93,39 @@ export function routineState(a: Routine): NodeState {
   if (blockers(a).length) return 'blocked';
   const p = periodProgress(a, now);
   if (p.met) return 'done';
-  if (!p.target || notDueYet(a, now)) return 'todo';
-  // Late from the day it fell behind until it is ticked again: a tick after missed days puts it
-  // back on track, however many were missed.
-  const behind = behindSince(a, p, now);
-  if (behind && !daysBetween(behind, now).some(d => checkedOn(a, d))) return 'late';
-  return 'doing';
+  if (notDueYet(a, now)) return 'todo';
+  if (isLate(a, p, now)) return 'late';
+  if (!isFlexible(a) && sched(a).unit === 'day')
+    return daysBetween(lastDueDay(a, now), now).some(d => checkedOn(a, d)) ? 'done' : 'doing';
+  return p.target ? 'doing' : 'todo';
 }
 
-// The day in this period from which a routine is behind, or '': a fixed routine's last missed due
-// day before today (ticks after it count), a flexible one's first day on which the days left could
-// no longer reach the target.
+// Behind and not ticked since: a fixed routine's last due day before today missed, or a flexible one
+// behind in this period or the one before it (unless that one was cut short by the start).
+function isLate(a: Routine, p: PeriodProgress, now: ISODate): boolean {
+  const ticked = (from: ISODate) => daysBetween(from, now).some(d => checkedOn(a, d));
+  if (!isFlexible(a)) {
+    const last = lastDueDay(a, addDays(now, -1));
+    return !!last && !keptDay(a)(last) && !ticked(last);
+  }
+  const behind = behindSince(a, p, now);
+  if (behind) return !ticked(behind);
+  const before = periodProgress(a, addDays(p.from, -1));
+  if (before.met || before.from < routineStart(a)) return false;
+  const was = behindSince(a, before, before.to);
+  return !!was && !ticked(was);
+}
+
+// A fixed routine's last due day on or before `iso` since it started, or ''.
+function lastDueDay(a: Routine, iso: ISODate): ISODate {
+  const start = routineStart(a);
+  for (let d = iso, i = 0; d >= start && i < 3700; d = addDays(d, -1), i++) if (isDueDay(a, d)) return d;
+  return '';
+}
+
+// The day in a period from which a routine is behind, up to `now`, or '': a fixed routine's last
+// missed due day before today (ticks after it count), a flexible one's first day on which the days
+// left could no longer reach the target.
 export function behindSince(a: Routine, p: PeriodProgress, now: ISODate): ISODate {
   if (!isFlexible(a)) return missedDays(a, p.from, addDays(now, -1)).at(-1) || '';
   return (

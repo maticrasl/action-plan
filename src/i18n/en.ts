@@ -308,6 +308,7 @@ export const en = {
     'review.toast.week': 'Review done. See you next week.',
     'review.toast': 'Review done.',
     'review.doneOn': 'Done on {date}',
+    'review.finished': 'review finished',
     'review.edit': 'Edit',
     'review.save': 'Save',
     'review.empty': 'Nothing to review yet. Add a goal and come back at the end of the week.',

@@ -154,8 +154,15 @@ suite(async () => {
       [...dlg.querySelectorAll('.pick-step')].find(b => b.textContent.includes(late.title)).click();
       eq([journal.focus.item, journal.focus.week], [late.id, d(-2)], 'this week’s focus (reviewed on a Wednesday)');
       const n = journal.reviews.length;
+      const head = () => $('#view .rv-head');
+      assert(!head().classList.contains('done'), 'the week is not green before Finish');
       $('#view [data-review="finish"]').click();
       eq(toastText(), t('review.toast.week'), 'toast');
+      assert(head().classList.contains('done') && head().querySelector('.rv-check'), 'finished: the week turns green');
+      $('#view [data-review="shift"][data-dir="-1"]').click();
+      assert(!head().classList.contains('done'), 'the week before has no review: not green');
+      $('#view [data-review="shift"][data-dir="1"]').click();
+      assert(head().classList.contains('done'), 'back to it: green again');
       eq(journal.reviews.length, n + 1, 'stored');
       const r = journal.reviews.at(-1);
       eq(

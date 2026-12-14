@@ -32,7 +32,7 @@ export function stateForm(s: New<State>) {
       ${field('value', t('f.value'), num('value', '', t('f.optional')), `<span id="valueHint" data-plain="${esc(latest)}"></span>`)}
       ${field('date', t('f.asOf'), date('date', today()))}
     </div>
-    ${field('valueNote', t('f.valueNote'), text('valueNote', '', t('f.valueNotePh'), VALUE_NOTE_MAX))}
+    ${field('valueNote', t('f.valueNote'), text('valueNote', '', t('f.valueNotePh'), VALUE_NOTE_MAX)).replace('class="field"', 'class="field" hidden')}
     ${linkSection(checklist('goals', t('f.describesGoals'), 'goal', db.goals, linked, t('f.describesHint')), !!s.id)}
     ${history.length > 1 ? `<div class="field" id="historyList"><span class="label">${t('f.history')}</span><div class="history">${history.map(h => `<div><span>${fmtRel(h.date, true)}</span><strong>${fmtNum(h.value)} ${esc(s.unit || '')}</strong></div>`).join('')}</div></div>` : ''}
     ${isCumulative(s as State) && entriesOf(s as State).length ? entryList(s as State) : ''}
@@ -57,6 +57,13 @@ export function entryList(s: State) {
     )
     .join('');
   return `<div class="field" id="entryList"><span class="label">${t('cu.entryList')}</span><div class="history entries">${rows}</div><div class="hint">${t('cu.entryListHint')}</div></div>`;
+}
+
+// The measurement's note shows only beside a value: without one it is not saved, and the Notes
+// section below already offers a note on the state itself.
+export function showValueNote() {
+  const box = $('[data-field="valueNote"]');
+  if (box) box.hidden = !$<HTMLInputElement>('#f-value').value.trim();
 }
 
 // The labels and hints that follow "Adds up": a new amount or a new measurement, and what switching

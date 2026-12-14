@@ -145,6 +145,17 @@
   stroke-linejoin: round;
   transition: transform 0.15s;
 }
+/* Its items as smaller dots before the count; a long list's dots wrap into a few short rows. */
+.li-fold .li-pips {
+  max-width: 64px;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-right: 4px;
+}
+.li-fold .li-pips i {
+  width: 6px;
+  height: 6px;
+}
 .li-fold[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }

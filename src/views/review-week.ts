@@ -192,7 +192,7 @@ export function renderWeekReview() {
     ],
   ];
   return `<article class="rv-page" data-rv-kind="week" data-period="${period}">
-    ${headHtml(t('review.week.title', { range: fmtRange(monday, sunday) }), monday < mondayOf(now), monday > firstWeek())}
+    ${headHtml(t('review.week.title', { range: fmtRange(monday, sunday) }), monday < mondayOf(now), monday > firstWeek(), !!kept)}
     ${parts.map(([title, lead, body], i) => sectionHtml(i + 1, title, lead, body)).join('')}
     ${finishHtml(kept, period, iso => fmtDay(iso.slice(0, 10), { day: 'numeric', month: 'long' }))}
   </article>`;
