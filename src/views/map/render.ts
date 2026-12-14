@@ -24,6 +24,8 @@ import { chainOf, findEntity, relLabel } from '../../core/relations';
 import { fmtRel } from '../../core/dates';
 import { isRoutine, periodUnit } from '../../core/routines/schedule';
 import { periodProgress, routineStreak } from '../../core/routines/keeping';
+import { dayItemsDone, isList, isListRoutine, listDone } from '../../core/routines/checkins';
+import { today } from '../../core/dates';
 import { periodText, streakText } from '../../ui/text';
 import { fmtNum, isNum } from '../../core/util';
 import { save } from '../../store/plans';
@@ -52,6 +54,17 @@ export const glowDefs = (W: number, H: number) =>
 // A rounded rectangle from x0, y0 to x1, y1 as a path.
 export const roundedRect = (x0: number, y0: number, x1: number, y1: number, r: number) =>
   `M${x0 + r},${y0} H${x1 - r} A${r},${r} 0 0 1 ${x1},${y0 + r} V${y1 - r} A${r},${r} 0 0 1 ${x1 - r},${y1} H${x0 + r} A${r},${r} 0 0 1 ${x0},${y1 - r} V${y0 + r} A${r},${r} 0 0 1 ${x0 + r},${y0} Z`;
+
+// A list's items as dots along the bottom of its box, the done ones filled; closer together when many.
+function mapPips(done: number, total: number) {
+  const { NW, NH } = MAP,
+    step = Math.min(9, (NW - 28) / Math.max(1, total - 1));
+  const dots = Array.from(
+    { length: total },
+    (_, k) => `<circle${k < done ? ' class="on"' : ''} cx="${(16 + k * step).toFixed(1)}" cy="${NH - 9}" r="3"></circle>`,
+  ).join('');
+  return `<g class="li-pips">${dots}</g>`;
+}
 
 export function renderMap() {
   if (!itemCount() && !visions.list.length) return emptyState(t('map.emptyTitle'), t('map.emptyText'), 'goal');
@@ -174,6 +187,9 @@ export function renderMap() {
           ? `${fmtNum((item as State).value!)} ${(item as State).unit || ''}, ${fmtRel((item as State).date!)}`
           : fmtRel((item as State).date!, true);
       }
+      const act = n.kind === 'activity' ? (item as Activity) : null;
+      if (isListRoutine(act) && act.list.length) bar = mapPips(dayItemsDone(act, today()), act.list.length);
+      else if (isList(act) && act.list.length) bar = mapPips(listDone(act), act.list.length);
       // Sizes and weights as in the CSS for .node text and .node .sub.
       const title = fitText(item.title, `${n.kind === 'goal' ? 500 : 400} 13px ${font}`, textW);
       const subFit = fitText(sub, `400 11.5px ${font}`, textW);

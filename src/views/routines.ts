@@ -271,11 +271,17 @@ export function routineCard(a: Routine) {
   </article>`;
 }
 
+// A list's items as dots, the done ones filled: on cards, rows and map boxes (not the timeline).
+export const listPips = (done: number, total: number) =>
+  `<span class="li-pips" aria-hidden="true">${Array.from({ length: total }, (_, k) => `<i${k < done ? ' class="on"' : ''}></i>`).join('')}</span>`;
+// How many of a list's items are done, in words and as dots.
+const listHead = (label: string, done: number, total: number) =>
+  `<div class="rt-items-head"><span class="label">${esc(label)}</span>${listPips(done, total)}</div>`;
+
 // A list routine's items for a day, ticked off one by one under how many are done.
 export function routineItems(a: Routine & WithList, iso: ISODate) {
   const n = dayItemsDone(a, iso);
-  const pips = a.list.map((_, k) => `<i${k < n ? ' class="on"' : ''}></i>`).join('');
-  return `<div class="rt-items"><div class="rt-items-head"><span class="label">${esc(t('list.today', { done: n, total: a.list.length }))}</span><span class="li-pips" aria-hidden="true">${pips}</span></div>
+  return `<div class="rt-items">${listHead(t('list.today', { done: n, total: a.list.length }), n, a.list.length)}
     <div class="li-ticks" role="group" aria-label="${esc(t('list.todayLabel'))}">${doneLast(a.list, i =>
       itemOn(a, iso, i.id),
     )
@@ -305,7 +311,7 @@ export function toggleListFold(id: string) {
 export const listOpen = (id: string) => openLists.has(id);
 // A list's count on an Overview row, as the button that opens its items under the row.
 export const listFold = (id: string, done: number, total: number) =>
-  `<button type="button" class="tag li-fold" data-li-fold="${id}" aria-expanded="${listOpen(id)}" aria-label="${esc(t('list.done', { done, total }))}">${t('list.count', { done, total })}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`;
+  `<button type="button" class="tag li-fold" data-li-fold="${id}" aria-expanded="${listOpen(id)}" aria-label="${esc(t('list.done', { done, total }))}">${listPips(done, total)}${t('list.count', { done, total })}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`;
 
 export function routineRow(a: Routine) {
   const now = today(),
@@ -338,7 +344,7 @@ export function listTicks(a: WithList) {
   const toggle = n
     ? `<button type="button" class="chip li-show-done" data-li-show-done="${a.id}" aria-pressed="${show}">${esc(show ? t('list.hideDone') : t('list.showDone', { n }))}</button>`
     : '';
-  return `${a.list.length ? progressBar((n / a.list.length) * 100, t('list.done', { done: n, total: a.list.length })) : ''}
+  return `${a.list.length ? listHead(t('list.done', { done: n, total: a.list.length }), n, a.list.length) : ''}
     <div class="li-ticks">${doneLast(a.list)
       .filter(i => show || !i.done)
       .map(

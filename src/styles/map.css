@@ -243,6 +243,13 @@
 .node-progress {
   stroke: var(--ok);
 }
+/* A list's items as dots along the bottom of its box. */
+.node .li-pips circle {
+  fill: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.node .li-pips circle.on {
+  fill: var(--ok);
+}
 .node:hover {
   --wash: 6%;
 }

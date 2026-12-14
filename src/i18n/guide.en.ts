@@ -369,7 +369,7 @@ export const guideEn = [
     body: `<p>An activity is a step. When you add one, choose its kind:</p>
 <ul>
 <li><strong>One-time activity</strong> – done once.</li>
-<li><strong>List</strong> – a checklist; done when every item is ticked. Ticked items are hidden; <strong>Show completed items</strong> brings them back.</li>
+<li><strong>List</strong> – a checklist; done when every item is ticked. Ticked items are hidden; <strong>Show completed items</strong> brings them back. A dot for each item, green once ticked, shows how far a list is on its card, on the Overview, on Today and on the map.</li>
 <li><strong>Routine</strong> and <strong>Routine list</strong> – repeat; see [[h-routines]].</li>
 </ul>
 <p>To turn an activity into a list, choose <strong>Make it a list</strong> in its form; a routine becomes a routine list. Remove all the items and it is an ordinary activity or routine again.</p>

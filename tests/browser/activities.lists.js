@@ -755,4 +755,38 @@ suite(async () => {
     assert(a.status === 'doing' && isRoutine(r), 'the status and the repeat stay');
     deletePlan(plans.current);
   });
+
+  await step('lists: a dot per item in every view but the timeline, the done ones filled', () => {
+    fresh('List dots');
+    const a = mk('activity', {
+      title: 'Pack',
+      status: 'doing',
+      startDate: d(-1),
+      dueDate: d(0),
+      list: ['a', 'b', 'c'].map((id, k) => ({ id, text: id, done: !k })),
+    });
+    const r = mk('activity', {
+      title: 'Morning',
+      startDate: d(-3),
+      repeat: { every: 1, unit: 'day' },
+      list: ['x', 'y'].map(id => ({ id, text: id, done: false })),
+    });
+    save();
+    const dots = el => el && [...el.querySelectorAll('.li-pips > *')].map(i => i.classList.contains('on'));
+    const one = [true, false, false];
+    setView('activities');
+    eq(dots($(`#view .card[data-open="${a.id}"]`)), one, 'the card of a list');
+    eq(dots($(`#view .card[data-open="${r.id}"]`)), [false, false], 'the card of a list routine: today’s items');
+    for (const v of ['dashboard', 'today']) {
+      setView(v);
+      eq(dots($(`#view [data-li-fold="${a.id}"]`)), one, `${v}: on the list’s count`);
+      eq(dots($(`#view [data-li-fold="${r.id}"]`)), [false, false], `${v}: on the routine’s count`);
+    }
+    setView('map');
+    eq(dots($(`#view [data-map-node="${a.id}"]`)), one, 'map: on the list’s box');
+    eq(dots($(`#view [data-map-node="${r.id}"]`)), [false, false], 'map: on the routine’s box');
+    setView('timeline');
+    assert(!$('#view .li-pips'), 'none on the timeline');
+    deletePlan(plans.current);
+  });
 });

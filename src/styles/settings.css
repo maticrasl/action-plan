@@ -449,6 +449,8 @@
 /* One pip per item: today's list at a glance, apart from the week's bar above it. */
 .li-pips {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 3px;
 }
 .li-pips i {

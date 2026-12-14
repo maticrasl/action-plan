@@ -369,7 +369,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
     body: `<p>Aktivnost je korak. Ko jo dodate, izberite njeno vrsto:</p>
 <ul>
 <li><strong>Enkratna aktivnost</strong> – narejena enkrat.</li>
-<li><strong>Seznam</strong> – kontrolni seznam; opravljen, ko je odkljukana vsaka postavka. Odkljukane postavke so skrite; <strong>Pokaži opravljene postavke</strong> jih prikaže.</li>
+<li><strong>Seznam</strong> – kontrolni seznam; opravljen, ko je odkljukana vsaka postavka. Odkljukane postavke so skrite; <strong>Pokaži opravljene postavke</strong> jih prikaže. Pika za vsako postavko, zelena, ko je odkljukana, pokaže, koliko je seznam opravljen: na kartici, v Pregledu, v Danes in na zemljevidu.</li>
 <li><strong>Rutina</strong> in <strong>Rutinski seznam</strong> – se ponavljata; glejte [[h-routines]].</li>
 </ul>
 <p>Aktivnost spremenite v seznam tako, da v njenem obrazcu izberete <strong>Naredi seznam</strong>; rutina tako postane rutinski seznam. Če odstranite vse postavke, je spet navadna aktivnost ali rutina.</p>
