@@ -119,6 +119,22 @@
   font-size: 21px;
   font-weight: 700;
 }
+/* A finished review's week, month or year: green, with a tick before it. */
+.rv-head.done .rv-title {
+  color: var(--ok);
+}
+.rv-check {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: var(--bg);
+  font-size: 0.75em;
+  vertical-align: 0.12em;
+}
 .rv-arrows {
   display: inline-flex;
   gap: 4px;

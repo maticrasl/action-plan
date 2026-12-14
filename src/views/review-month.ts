@@ -220,7 +220,7 @@ export function renderMonthReview() {
     [t('review.s.sentence'), '', textField(period, 'sentence', t('review.monthAbout'), kept, locked)],
   ];
   return `<article class="rv-page" data-rv-kind="month" data-period="${period}">
-    ${headHtml(t('review.month.title', { month: monthName(period) }), period < now.slice(0, 7), period > firstMonth())}
+    ${headHtml(t('review.month.title', { month: monthName(period) }), period < now.slice(0, 7), period > firstMonth(), !!kept)}
     ${parts.map(([title, lead, body], i) => sectionHtml(i + 1, title, lead, body)).join('')}
     ${finishHtml(kept, period, iso => fmtDay(iso.slice(0, 10), { day: 'numeric', month: 'long' }))}
   </article>`;

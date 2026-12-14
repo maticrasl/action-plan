@@ -53,13 +53,16 @@ export const tabsHtml = () => {
 };
 
 // The title with arrows to earlier and later periods; there is nothing to review after the current one
-// or before the plans were first used.
-export function headHtml(title: string, canNext: boolean, canPrev: boolean) {
+// or before the plans were first used. A period whose review is finished shows green, with a tick.
+export function headHtml(title: string, canNext: boolean, canPrev: boolean, done = false) {
   const arrow = (dir: number, off = false) => {
     const tip = esc(t(dir < 0 ? 'review.prev' : 'review.next'));
     return `<button type="button" class="icon-btn rv-arrow" data-review="shift" data-dir="${dir}" title="${tip}" aria-label="${tip}" ${off ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
   };
-  return `<div class="rv-head"><h2 class="rv-title">${esc(title)}</h2><span class="rv-arrows">${arrow(-1, !canPrev)}${arrow(1, !canNext)}</span></div>`;
+  const mark = done
+    ? `<span class="rv-check" aria-hidden="true">✓</span>${esc(title)}<span class="sr-only"> – ${esc(t('review.finished'))}</span>`
+    : esc(title);
+  return `<div class="rv-head${done ? ' done' : ''}"><h2 class="rv-title">${mark}</h2><span class="rv-arrows">${arrow(-1, !canPrev)}${arrow(1, !canNext)}</span></div>`;
 }
 
 export const sectionHtml = (n: number, title: string, lead: string, body: string) =>
