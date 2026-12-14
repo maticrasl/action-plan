@@ -170,6 +170,21 @@ suite(async () => {
     eq(s.history.length, 2, 'saving without a value adds nothing');
   });
 
+  await step('state form: the measurement note shows only once a value is typed', () => {
+    fresh('Notes');
+    openForm('state');
+    const box = () => $('[data-field="valueNote"]');
+    assert(box().hidden, 'a new state offers one note: the Notes section');
+    assert(!$('#notesSec').hidden, 'the Notes section is there');
+    $('#f-value').value = '80';
+    $('#f-value').dispatchEvent(new Event('input', { bubbles: true }));
+    assert(!box().hidden, 'a value brings its note');
+    $('#f-value').value = '';
+    $('#f-value').dispatchEvent(new Event('input', { bubbles: true }));
+    assert(box().hidden, 'emptied again: hidden');
+    modal.close();
+  });
+
   await step('amounts: the amount popover takes a note too', () => {
     fresh('Notes');
     const s = mk('state', { title: 'Distance', unit: 'km', value: '', history: [], cumulative: true, entries: [] });

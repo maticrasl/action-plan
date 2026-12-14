@@ -9,7 +9,7 @@ import { requestRender } from '../render';
 import { cal, calendarClick, calendarKey, closeCalendar, dateSlashes } from '../calendar';
 import { pickItem, showPickList, unpickItem } from './picker';
 import { updateMeasuredBy, updateProgressFields, updateSmartLive } from './goal';
-import { updateStateFields } from './state';
+import { showValueNote, updateStateFields } from './state';
 import { addListRow, makeList, placeListRow, updateListDone, updateRepeatFields } from './activity';
 import { fillRelTypes } from './relation';
 import { noteBlur, noteClick, noteInput, noteKey } from './notes';
@@ -72,6 +72,7 @@ $('#modalForm').addEventListener('input', noteInput);
 $('#modalForm').addEventListener('focusout', noteBlur);
 $('#modalForm').addEventListener('input', e => {
   if (['f-every', 'f-count', 'f-startDate'].includes((e.target as HTMLElement).id)) updateRepeatFields(e);
+  if ((e.target as HTMLElement).id === 'f-value' && formCtx?.kind === 'state') showValueNote();
 });
 // Typing or picking when a routine ends chooses that option.
 $('#modalForm').addEventListener('focusin', e => {

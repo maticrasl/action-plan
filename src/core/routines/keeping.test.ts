@@ -115,15 +115,51 @@ describe('the late rule: late only until ticked again', () => {
     expect(state(WED)).toBe('doing');
   });
 
-  test('a miss in last week does not count; a tick on a day it is not due still clears it', () => {
+  test('a miss in last week still counts on Monday; a tick on a day it is not due clears it', () => {
     const monThu = routine(
       { every: 1, unit: 'week', days: [0, 3] },
       { startDate: '2026-10-01', checkins: ticks('2026-10-26') },
     );
+    onDay(MON); // last Thursday was missed: a new week does not reset it
+    expect(routineState(monThu)).toBe('late');
     onDay(THU);
     expect(routineState(monThu)).toBe('late');
     monThu.checkins![TUE] = 1;
     expect(routineState(monThu)).toBe('doing');
+  });
+
+  test('a new week resets nothing: a daily routine goes by the day, green once ticked today', () => {
+    const daily = routine({ every: 1, unit: 'day' }, { startDate: '2026-10-01' });
+    const state = (...days: string[]) => routineState({ ...daily, checkins: ticks(...days) });
+    const lastWeek = daysBetween('2026-10-26', '2026-11-01');
+    onDay(SUN);
+    expect(state(...daysBetween(MON, SAT))).toBe('doing'); // due today
+    expect(state(...daysBetween(MON, SUN))).toBe('done');
+    expect(state(MON, TUE)).toBe('late');
+    onDay(TUE);
+    expect(state(...lastWeek, MON, TUE)).toBe('done'); // ticked today, though the week is not met
+    expect(state(...lastWeek, MON)).toBe('doing');
+    onDay(MON);
+    expect(state(...lastWeek)).toBe('doing'); // Sunday was ticked: due today, not late
+    expect(state(...lastWeek.slice(0, -1))).toBe('late'); // Sunday was missed: still late on Monday
+    expect(state(...lastWeek.slice(0, -1), MON)).toBe('done');
+    // Every other day (30 Oct, 1 Nov, 3 Nov): on a day off, green while the last due day was ticked.
+    const second = routine({ every: 2, unit: 'day' }, { startDate: '2026-10-30', checkins: ticks('2026-11-01') });
+    expect(routineState(second)).toBe('done');
+    onDay(TUE);
+    expect(routineState(second)).toBe('doing');
+  });
+
+  test('flexible: a period that fell behind stays late into the next one until a tick', () => {
+    const flex = (...days: string[]) =>
+      routine({ every: 1, unit: 'week', times: 3 }, { startDate: '2026-10-01', checkins: ticks(...days) });
+    onDay('2026-11-09'); // the next Monday
+    expect(routineState(flex(MON, TUE, WED))).toBe('doing');
+    expect(routineState(flex(MON))).toBe('late');
+    expect(routineState(flex(MON, '2026-11-09'))).toBe('doing');
+    // Monthly: weeks do not matter.
+    const monthly = routine({ every: 1, unit: 'month', times: 2 }, { startDate: '2026-10-01', checkins: ticks(MON) });
+    expect(routineState(monthly)).toBe('doing');
   });
 
   test('flexible: behind once the days left cannot reach the target; a tick after that clears it', () => {
@@ -233,6 +269,8 @@ describe('periods, streaks, consistency and states', () => {
     // Every other Monday, from 2 November: the week of the 9th asks for nothing.
     const fortnight = routine({ every: 2, unit: 'week', days: [0] }, { startDate: MON });
     onDay('2026-11-11');
+    expect(routineState(fortnight)).toBe('late'); // the 2nd was missed: late, even in a week with nothing due
+    fortnight.checkins = ticks(MON);
     expect(routineState(fortnight)).toBe('todo');
     onDay('2026-11-16');
     expect(routineState(fortnight)).toBe('doing');
@@ -272,11 +310,11 @@ describe('routines in order of urgency', () => {
     onDay(WED);
     const start = { startDate: '2026-10-01' };
     const rs = [
-      routine({ days: [4] }, { ...start, id: 'fri' }),
+      routine({ days: [4] }, { ...start, id: 'fri', checkins: ticks('2026-10-30') }),
       routine({ times: 1, per: 'week' }, { ...start, id: 'met', checkins: ticks(MON) }),
       routine({ days: [0] }, { startDate: '2027-01-04', id: 'notStarted' }),
-      routine({ days: [3] }, { ...start, id: 'thu' }),
-      routine({ days: [2] }, { ...start, id: 'today' }),
+      routine({ days: [3] }, { ...start, id: 'thu', checkins: ticks('2026-10-29') }),
+      routine({ days: [2] }, { ...start, id: 'today', checkins: ticks('2026-10-28') }),
       routine({ days: [0, 1, 2, 3, 4, 5, 6] }, { ...start, id: 'ended', dueDate: '2026-10-20' }),
       routine({ days: [0, 1, 2, 3, 4, 5, 6] }, { ...start, id: 'late' }),
     ];
