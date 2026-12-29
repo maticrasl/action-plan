@@ -26,6 +26,7 @@ import { reviewDots } from '../core/reviews';
 import { journal } from '../store/journal';
 import { today } from '../core/dates';
 import { wantRender } from '../ui/render';
+import { placeAfterDraw } from '../ui/keep-place';
 
 // Each view: what its Add button adds ('item' opens a menu of kinds) and the HTML it draws.
 export interface View {
@@ -85,14 +86,11 @@ export function render() {
   viewEl
     .querySelectorAll('[data-gr] .gr-plot')
     .forEach(p => (grScroll[graphOf(p)] = { left: p.scrollLeft, w: p.scrollWidth }));
-  // Cards are measured before their masonry spans, when the page is briefly short and the browser
-  // moves it to the top; read the scroll before the new HTML and put it back once they are tall again.
+  // The page is briefly short: cards are measured before their masonry spans, and banners and tips come
+  // after the draw. The browser scrolls up then, so the scroll is read first and put back at the end.
   const pageY = scrollY;
   viewEl.innerHTML = v.render();
-  if (ui.view === 'activities') {
-    flowCards();
-    scrollTo(scrollX, pageY);
-  }
+  if (ui.view === 'activities') flowCards();
   // Long charts start at their latest bars.
   viewEl.querySelectorAll('.gr-plot.scroll').forEach(p => {
     const was = grScroll[graphOf(p)];
@@ -110,6 +108,7 @@ export function render() {
   }
   markVisions();
   rendered.forEach(fn => fn());
+  placeAfterDraw(pageY);
   updatePlanBadges();
 }
 // The map's toolbar and the timeline's dates stick just under the top bar, where that bar sticks too

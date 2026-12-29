@@ -146,7 +146,8 @@ export function setRoutineDay(a: Routine, iso: ISODate, on: boolean, amounts: [S
     ({ month: 'rt.metMonth', year: 'rt.metYear' } as Record<string, TextKey>)[periodUnit(a)] || 'rt.metWeek',
   );
   if (on) tickToast(a, met ? metText : '', iso) || (met && toast(metText));
-  $(`[data-checkin="${id}"][data-date="${iso}"]`)?.focus();
+  // The ticked card may move far down: the keyboard stays on the day, the page where it is.
+  $(`[data-checkin="${id}"][data-date="${iso}"]`)?.focus({ preventScroll: true });
   return met;
 }
 
