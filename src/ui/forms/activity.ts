@@ -2,6 +2,7 @@
 import { db } from '../../core/state';
 import { descendants, relsTo } from '../../core/relations';
 import { t, tp, type PluralKey, type TextKey } from '../../i18n/index';
+import { eg, egItem, example, hintEg } from '../examples';
 import { nthWord, statusLabels, streakText, weekdayName } from '../text';
 import { ACTIVITY_STATUS } from '../../core/model';
 import {
@@ -51,9 +52,9 @@ export function activityForm(a: New<Activity>) {
     ? Array.isArray(a.list) && a.list
     : ['list', 'listRoutine'].includes(a.links?.repeat as string) && [];
   return `
-    ${field('title', t('f.activity'), text('title', a.title, t(list ? 'f.listPh' : 'f.activityPh')))}
-    ${field('description', t('f.details'), area('description', a.description, t('f.detailsPh')))}
-    ${field('reward', t('f.reward'), text('reward', a.reward, t('f.rewardPh'), 120), esc(t('f.rewardHint')))}
+    ${field('title', t('f.activity'), text('title', a.title, eg(list ? 'list' : 'activity')))}
+    ${field('description', t('f.details'), area('description', a.description, hintEg('f.detailsPh', 'details')))}
+    ${field('reward', t('f.reward'), text('reward', a.reward, example('reward'), 120), esc(t('f.rewardHint')))}
     ${list ? listEditor(list) : `<div class="field"><button type="button" class="btn ghost" data-to-list>${t('list.make')}</button></div>`}
     <div class="${list ? 'row2' : 'row3'}">
       ${list ? '' : field('status', t('f.status'), select('status', statusLabels(ACTIVITY_STATUS, 'activity.'), a.status || 'todo'))}
@@ -85,7 +86,7 @@ export const listRow = (
   pos: number | string = '',
 ) => `<div class="li-row" data-li-row="${i.id}" data-pos="${pos}">
   <input type="checkbox" class="li-check" ${i.done ? 'checked' : ''} aria-label="${esc(t('list.tick'))}">
-  <input type="text" class="li-input" enterkeyhint="enter" value="${esc(i.text)}" placeholder="${esc(t('list.itemPh'))}" aria-label="${esc(t('list.item'))}">
+  <input type="text" class="li-input" enterkeyhint="enter" value="${esc(i.text)}" placeholder="${esc(egItem())}" aria-label="${esc(t('list.item'))}">
   <button type="button" class="icon-btn li-del" data-li-del aria-label="${esc(t('list.remove'))}" title="${esc(t('list.remove'))}">×</button></div>`;
 // Ticked rows are hidden (CSS) until the toggle shows them.
 export function listEditor(list: ListItem[]) {

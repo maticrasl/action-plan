@@ -2,6 +2,7 @@
 import { db } from '../core/state';
 import { openAmountPop } from './amount-popover';
 import { t } from '../i18n/index';
+import { hintEg, nextStory } from './examples';
 import { addEntry, isCumulative, recordMeasurement } from '../core/cumulative';
 import { actingPlan, save } from '../store/plans';
 import { inPlan, requestRender as render } from './render';
@@ -13,7 +14,10 @@ import { fmtRel } from '../core/dates';
 import { VALUE_NOTE_MAX } from '../core/notes';
 
 // The optional line under a new value or amount (feature 15).
-const valueNote = () => ({ label: t('f.valueNote'), placeholder: t('f.valueNotePh'), max: VALUE_NOTE_MAX });
+const valueNote = () => {
+  nextStory();
+  return { label: t('f.valueNote'), placeholder: hintEg('f.valueNotePh', 'note'), max: VALUE_NOTE_MAX };
+};
 
 // The popup answers after the click that opened it: back in the plan it was opened for (a row of
 // another plan on Today or in the Review), the state looked up again there.

@@ -28,10 +28,18 @@ test('ticking a routine leaves the page where it is, though its card moves down'
   await sample(page, 'activities');
   // Enough routines due today that a ticked one goes down past the others.
   await page.evaluate(() => {
-    const key = Object.keys(localStorage).find(k => k.startsWith('actionplan.plan.') && localStorage[k].includes('"repeat"'))!;
+    const key = Object.keys(localStorage).find(
+      k => k.startsWith('actionplan.plan.') && localStorage[k].includes('"repeat"'),
+    )!;
     const plan = JSON.parse(localStorage[key]);
     for (let i = 0; i < 8; i++)
-      plan.activities.push({ id: `r${i}`, title: `Daily ${i}`, status: 'todo', startDate: '2026-11-18', repeat: { every: 1, unit: 'day' } });
+      plan.activities.push({
+        id: `r${i}`,
+        title: `Daily ${i}`,
+        status: 'todo',
+        startDate: '2026-11-18',
+        repeat: { every: 1, unit: 'day' },
+      });
     localStorage[key] = JSON.stringify(plan);
   });
   await page.reload();

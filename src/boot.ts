@@ -49,6 +49,7 @@ export function bootUser() {
   ui.hideVisions = prefs.get<unknown>('hideVisions', false) === true;
   ui.nextAll = prefs.get<unknown>('nextAll', false) === true;
   ui.planBadges = prefs.get<unknown>('planBadges', true) !== false;
+  ui.examples = prefs.get<unknown>('examples', true) !== false;
   ui.tlPx = clamp(
     Number(prefs.get('tlPx', TL.ZOOM[prefs.get<keyof typeof TL.ZOOM>('tlZoom')] || TL.ZOOM.month)) || TL.ZOOM.month,
     TL.MIN,

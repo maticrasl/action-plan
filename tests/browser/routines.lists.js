@@ -19,7 +19,7 @@ suite(async () => {
       modal.querySelector('[data-field="dueDate"]').hidden && !$('#repeatEnds').hidden,
       'ends instead of a due date',
     );
-    eq($('#f-title').placeholder, t('f.listPh'), 'list placeholder');
+    eq($('#f-title').placeholder, eg('list'), 'an example of a list');
     $('#f-title').value = 'Morning';
     $('#f-endDate').value = dateInput(addDays(now, 30));
     submitForm();

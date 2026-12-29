@@ -1,5 +1,6 @@
 /** The goal form: its SMART sections, how progress is measured, and the live SMART check. */
 import { t, type TextKey } from '../../i18n/index';
+import { eg, example, hintEg } from '../examples';
 import { db, visions } from '../../core/state';
 import { reaches, relsTo } from '../../core/relations';
 import { measuringState, smartCheck, type SmartField } from '../../core/progress';
@@ -64,8 +65,8 @@ export function goalForm(given: New<Goal>) {
     ${smartSection(
       'S',
       `
-      ${field('title', t('f.goal'), text('title', g.title, t('f.goalPh')))}
-      ${field('specific', t('f.specific'), area('specific', g.specific, t('f.specificPh')))}`,
+      ${field('title', t('f.goal'), text('title', g.title, eg('goal')))}
+      ${field('specific', t('f.specific'), area('specific', g.specific, hintEg('f.specificPh', 'specific')))}`,
     )}
     ${smartSection(
       'M',
@@ -77,8 +78,8 @@ export function goalForm(given: New<Goal>) {
       ${kindField(g)}
       ${field('measuredBy', t('f.measuredBy'), select('measuredBy', states, linked?.id || (g.links?.measures as string) || ''), esc(t('f.measuredByHint')))}
       <div class="row2">
-        ${field('metric', t('f.metric'), text('metric', g.metric, t('f.metricPh')))}
-        ${field('unit', t('f.unit'), text('unit', g.unit, t('f.unitPh')))}
+        ${field('metric', t('f.metric'), text('metric', g.metric, eg('metric')))}
+        ${field('unit', t('f.unit'), text('unit', g.unit, eg('unit')))}
       </div>
       ${field('period', t('cu.counts'), select('period', Object.fromEntries(['total', ...PERIODS].map(k => [k, t(('cu.count.' + k) as TextKey)])), goalPeriod(g as Goal)), ' ')}
       ${keepFields(g)}
@@ -100,14 +101,14 @@ export function goalForm(given: New<Goal>) {
     ${smartSection(
       'A',
       `
-      ${field('obstacle', t('f.obstacle'), area('obstacle', g.obstacle, t('f.obstaclePh')))}
-      ${field('ifThen', t('f.ifThen'), area('ifThen', g.ifThen, t('f.ifThenPh')))}
+      ${field('obstacle', t('f.obstacle'), area('obstacle', g.obstacle, example('obstacle')))}
+      ${field('ifThen', t('f.ifThen'), area('ifThen', g.ifThen, example('ifThen')))}
       ${g.achievable?.trim() ? field('achievable', t('f.achievable'), area('achievable', g.achievable, t('f.achievablePh'))) : ''}`,
     )}
     ${smartSection(
       'R',
-      `${field('relevant', t('f.relevant'), area('relevant', g.relevant, t('f.relevantPh')))}
-      ${field('cost', t('f.cost'), area('cost', g.cost, t('f.costPh'), 500) + costMany(g), esc(t('f.costHint')))}`,
+      `${field('relevant', t('f.relevant'), area('relevant', g.relevant, hintEg('f.relevantPh', 'relevant')))}
+      ${field('cost', t('f.cost'), area('cost', g.cost, example('cost'), 500) + costMany(g), esc(t('f.costHint')))}`,
     )}
     ${smartSection(
       'T',
@@ -120,7 +121,7 @@ export function goalForm(given: New<Goal>) {
       ${field(
         'category',
         t('f.category'),
-        `<input type="text" id="f-category" name="category" list="categoryList" value="${esc(g.category ?? g.links?.category ?? '')}" placeholder="${esc(t('f.categoryPh'))}">
+        `<input type="text" id="f-category" name="category" list="categoryList" value="${esc(g.category ?? g.links?.category ?? '')}" placeholder="${esc(eg('area'))}">
         <datalist id="categoryList">${categorySuggestions()
           .map(c => `<option value="${esc(c)}">`)
           .join('')}</datalist>`,

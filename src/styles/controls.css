@@ -181,6 +181,10 @@ textarea {
   resize: vertical;
   min-height: 68px;
 }
+/* While empty, as high as its example, which may be longer than the box. */
+textarea:placeholder-shown {
+  field-sizing: content;
+}
 .date-field {
   position: relative;
 }

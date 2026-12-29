@@ -1,6 +1,16 @@
 /* Notes (feature 15): the Notes section in forms, the card tag, the closing note dialog. */
-.notes-sec .note-add textarea {
-  min-height: 60px;
+/* A note is written in paragraphs: every box for one is several lines high. */
+.notes-sec .note-add textarea,
+.amount-note textarea,
+[data-field='valueNote'] textarea {
+  min-height: 112px;
+}
+/* In a form it grows with what is written; the popover's stays, so its Add button cannot leave the screen. */
+.notes-sec .note-add textarea,
+[data-field='valueNote'] textarea,
+.note-edit {
+  field-sizing: content;
+  max-height: 50vh;
 }
 .note-add-row {
   display: flex;
@@ -37,7 +47,7 @@
 }
 .note-edit {
   flex: 1;
-  min-height: 60px;
+  min-height: 112px;
 }
 .note-kind {
   display: block;

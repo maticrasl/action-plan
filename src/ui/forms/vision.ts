@@ -2,6 +2,7 @@
 import { db, visions } from '../../core/state';
 import { ownVisions, visionAncestors } from '../../core/visions';
 import { t } from '../../i18n/index';
+import { eg, hintEg } from '../examples';
 import { checklist, linkSection } from './picker';
 import type { Vision } from '../../core/model';
 import type { New } from './form';
@@ -17,17 +18,17 @@ export function visionForm(v: New<Vision>) {
     ? db.goals.filter(g => ownVisions(g).includes(v.id!)).map(g => g.id)
     : (v.links?.goals as string[] | undefined) || [];
   return `
-    ${field('title', t('f.vision'), text('title', v.title, t('f.visionPh')))}
+    ${field('title', t('f.vision'), text('title', v.title, eg('vision') || t('f.visionPh')))}
     ${field(
       'area',
       t('f.visionArea'),
-      `<input type="text" id="f-area" name="area" list="areaList" maxlength="80" value="${esc(v.area ?? v.links?.area ?? '')}" placeholder="${esc(t('f.visionAreaPh'))}">
+      `<input type="text" id="f-area" name="area" list="areaList" maxlength="80" value="${esc(v.area ?? v.links?.area ?? '')}" placeholder="${esc(eg('area'))}">
       <datalist id="areaList">${areaSuggestions()
         .map(c => `<option value="${esc(c)}">`)
         .join('')}</datalist>`,
     )}
-    ${field('description', t('f.visionDesc'), area('description', v.description, t('f.visionDescPh')))}
-    ${field('avoid', t('f.visionAvoid'), area('avoid', v.avoid, t('f.visionAvoidPh'), 2000))}
+    ${field('description', t('f.visionDesc'), area('description', v.description, hintEg('f.visionDescPh', 'visionDesc')))}
+    ${field('avoid', t('f.visionAvoid'), area('avoid', v.avoid, hintEg('f.visionAvoidPh', 'avoid'), 2000))}
     ${linkSection(
       `${checklist('parents', t('f.visionParents'), 'vision', options, parents, t('f.visionParentsHint'))}
       ${checklist('goals', t('f.visionGoals'), 'goal', db.goals, goals)}`,
