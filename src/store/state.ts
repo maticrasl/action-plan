@@ -37,6 +37,7 @@ export interface Ui extends PlanFilters {
   tlPx: number; // the timeline's pixels per day
   mapScale: number;
   planBadges: boolean;
+  examples: boolean; // in empty text fields
   search: string;
   mapSelected: string | null;
   mapRel: string | null;
@@ -60,6 +61,7 @@ export const freshUi = (): Ui => ({
   tlPx: 8,
   mapScale: 1,
   planBadges: true,
+  examples: true,
   search: '',
   mapSelected: null,
   mapRel: null,

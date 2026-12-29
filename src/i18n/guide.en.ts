@@ -503,6 +503,7 @@ export const guideEn = [
 <li><strong>Pinch</strong> or <strong>Ctrl + scroll</strong> zooms the Map, the Timeline and graphs. With one finger: tap, then touch again and drag down or up.</li>
 <li>The <strong>Add</strong> button always adds what fits the view you are in.</li>
 <li><strong>Explanations on screen</strong> (on this page and in Settings) adds a short note to each view and ⓘ marks on the controls.</li>
+<li>Empty fields show an example of what you could write, a different one each time. Settings › Appearance turns the examples off.</li>
 </ul>`,
   },
 

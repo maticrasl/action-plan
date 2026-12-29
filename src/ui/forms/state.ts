@@ -3,6 +3,7 @@ import { relsFrom } from '../../core/relations';
 import { fmtNum, isNum } from '../../core/util';
 import { entriesOf, isCumulative } from '../../core/cumulative';
 import { t } from '../../i18n/index';
+import { eg, hintEg } from '../examples';
 import { totalText, withUnit } from '../text';
 import { fmtDate, fmtRel, today } from '../../core/dates';
 import { $, esc } from '../dom';
@@ -22,17 +23,17 @@ export function stateForm(s: New<State>) {
       : '';
   const addsUp = { '': t('cu.opt.no'), yes: t('cu.opt.yes') };
   return `
-    ${field('title', t('f.title'), text('title', s.title, t('f.statePh')))}
-    ${field('description', t('f.stateDesc'), area('description', s.description, t('f.stateDescPh')))}
+    ${field('title', t('f.title'), text('title', s.title, eg('state')))}
+    ${field('description', t('f.stateDesc'), area('description', s.description, hintEg('f.stateDescPh', 'stateDesc')))}
     <div class="row2">
       ${field('addsUp', t('cu.addsUp'), select('addsUp', addsUp, isCumulative(s as State) ? 'yes' : ''), `<span id="addsUpHint"></span>`)}
-      ${field('unit', t('f.unit'), text('unit', s.unit, t('f.unitPh')))}
+      ${field('unit', t('f.unit'), text('unit', s.unit, eg('unit')))}
     </div>
     <div class="row2">
       ${field('value', t('f.value'), num('value', '', t('f.optional')), `<span id="valueHint" data-plain="${esc(latest)}"></span>`)}
       ${field('date', t('f.asOf'), date('date', today()))}
     </div>
-    ${field('valueNote', t('f.valueNote'), text('valueNote', '', t('f.valueNotePh'), VALUE_NOTE_MAX)).replace('class="field"', 'class="field" hidden')}
+    ${field('valueNote', t('f.valueNote'), area('valueNote', '', hintEg('f.valueNotePh', 'note'), VALUE_NOTE_MAX)).replace('class="field"', 'class="field" hidden')}
     ${linkSection(checklist('goals', t('f.describesGoals'), 'goal', db.goals, linked, t('f.describesHint')), !!s.id)}
     ${history.length > 1 ? `<div class="field" id="historyList"><span class="label">${t('f.history')}</span><div class="history">${history.map(h => `<div><span>${fmtRel(h.date, true)}</span><strong>${fmtNum(h.value)} ${esc(s.unit || '')}</strong></div>`).join('')}</div></div>` : ''}
     ${isCumulative(s as State) && entriesOf(s as State).length ? entryList(s as State) : ''}

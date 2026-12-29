@@ -630,6 +630,8 @@ Action: Install app
 - The **Add** button always adds what fits the view you are in.
 - **Explanations on screen** (on this page and in Settings) adds a short note to each view and
   ⓘ marks on the controls.
+- Empty fields show an example of what you could write, a different one each time. Settings ›
+  Appearance turns the examples off.
 
 ---
 

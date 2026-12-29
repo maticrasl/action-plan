@@ -343,6 +343,8 @@
   max-width: 1240px;
   width: 100%;
   overflow-x: clip;
+  /* A redraw replaces everything here; Chrome would follow an item to its new place (ui/keep-place.ts keeps ours). */
+  overflow-anchor: none;
 }
 /* The map and the timeline use the whole width of the screen. */
 .view[data-view='map'],

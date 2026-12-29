@@ -26,6 +26,7 @@ import { scheduleSync } from './sync/sync';
 import { takeOtherTab } from './sync/tabs';
 import { connectSync, initSync, renderSync } from './ui/sync-ui';
 import { setRenderer } from './ui/render';
+import { listenPlace } from './ui/keep-place';
 import { offerReached } from './ui/reached';
 import { toast } from './ui/toast';
 import { dropUndo, listenUndo } from './ui/undo';
@@ -83,6 +84,7 @@ addEventListener('storage', e => e.key === userKey(JOURNAL_KEY) && loadJournal()
 // Another tab saved plans or visions: merged here item by item (sync/tabs.ts).
 addEventListener('storage', e => takeOtherTab(e.key));
 addEventListener('resize', measureTopbar);
+listenPlace();
 // The graphs' pointing, the map's gestures, then the timeline's, in the order they had in app.js.
 listenGraphs();
 listenToday();

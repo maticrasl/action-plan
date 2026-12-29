@@ -104,13 +104,14 @@ export const SETTINGS: Record<string, { get: () => boolean | undefined; set: (v:
       requestRender();
     },
   },
+  examples: { get: () => ui.examples, set: v => setToggle('examples', v) },
   hideDone: { get: () => ui.hideDone, set: v => setToggle('hideDone', v) },
   planBadges: { get: () => ui.planBadges, set: v => setToggle('planBadges', v) },
   navCollapsed: { get: () => ui.navCollapsed, set: v => setNavCollapsed(v) },
 };
 
-// A remembered on/off display option (hideDone, hideVisions, planBadges).
-export function setToggle(key: 'hideDone' | 'hideVisions' | 'planBadges', on: boolean) {
+// A remembered on/off display option (hideDone, hideVisions, planBadges, examples).
+export function setToggle(key: 'hideDone' | 'hideVisions' | 'planBadges' | 'examples', on: boolean) {
   ui[key] = on;
   prefs.set(key, on);
   requestRender();

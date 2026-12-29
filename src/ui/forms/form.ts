@@ -7,6 +7,7 @@ import { $, esc } from '../dom';
 import { isNum, numInput, parseNum, uid } from '../../core/util';
 import { dateInput, parseDateInput, today } from '../../core/dates';
 import { t, tp } from '../../i18n/index';
+import { nextStory } from '../examples';
 import { canParent, ownVisions, setGoalVisions, visionRel } from '../../core/visions';
 import { setCal } from '../calendar';
 import { activityChoice, activityForm, readRepeat, updateRepeatFields } from './activity';
@@ -113,6 +114,7 @@ export function openForm(kind: FormKind, id: string | null = null, links: Links 
   const vr = kind === 'relation' && visionRel(id);
   if (vr) return openForm('vision', vr.type === 'serves' ? vr.to : vr.from);
   formCtx = { kind, id };
+  nextStory();
   setCal(null);
   let item: Item | null | undefined = null;
   if (id) item = kind === 'relation' ? db.relations.find(r => r.id === id) : findEntity(id)?.item;

@@ -503,6 +503,7 @@ export const guideSl: readonly Article<ArticleId>[] = [
 <li><strong>Dva prsta</strong> ali <strong>Ctrl + kolešček</strong> povečata Zemljevid, Časovnico in grafe. Z enim prstom: tapnite, nato se znova dotaknite in povlecite navzdol ali navzgor.</li>
 <li>Gumb <strong>Dodaj</strong> vedno doda, kar ustreza pogledu, v katerem ste.</li>
 <li><strong>Razlage na zaslonu</strong> (na tej strani in v Nastavitvah) vsakemu pogledu dodajo kratko opombo, kontrolnikom pa oznake ⓘ.</li>
+<li>Prazna polja kažejo primer, kaj bi lahko napisali, vsakič drugega. Primere izklopite v Nastavitve › Videz.</li>
 </ul>`,
   },
 

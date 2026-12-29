@@ -63,8 +63,12 @@ suite(async () => {
     noteRows()[1].querySelector('[data-note-edit]').click();
     const box = $('#noteList .note-edit');
     box.value = 'older, edited';
-    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    eq(noteRows()[1].querySelector('.note-text').textContent, 'older, edited', 'Enter keeps the edit');
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    box.dispatchEvent(enter);
+    assert(box.isConnected && !enter.defaultPrevented, 'Enter is a new line, as in the add box');
+    box.value = 'older,\n\nedited';
+    box.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: $('#f-title') }));
+    eq(noteRows()[1].querySelector('.note-text').textContent, 'older,\n\nedited', 'leaving it keeps the edit');
     noteRows()[0].querySelector('[data-note-edit]').click();
     $('#noteList .note-edit').value = 'thrown away';
     $('#noteList .note-edit').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -76,7 +80,7 @@ suite(async () => {
     eq(gone, undefined, 'nothing stored before Save');
     eq(
       s.notes.map(n => n.text),
-      ['older, edited'],
+      ['older,\n\nedited'],
       'one left',
     );
     eq(Object.keys(s.droppedNotes).length, 1, 'the deleted one is remembered');
@@ -102,7 +106,7 @@ suite(async () => {
     eq(g.notes[0].text.length, 2000, 'kept whole');
   });
 
-  await step('item menu: Add a note opens a popover; Enter adds with a toast, Esc adds nothing', () => {
+  await step('item menu: Add a note opens a popover; it adds with a toast, Esc adds nothing', () => {
     fresh('Notes');
     const a = mk('activity', { title: 'Stretch', startDate: d(-5), dueDate: d(5) });
     save();
@@ -128,6 +132,33 @@ suite(async () => {
     eq([a.notes.length, a.notes[0].text, a.notes[0].date], [1, 'Hamstrings tight', d(-1)], 'added at once');
     eq($('#toast').textContent, t('toast.noteAdded'), 'the toast');
     eq($(`#view [data-notes="${a.id}"]`).textContent.trim(), '✎ 1', 'the card shows it');
+  });
+
+  await step('item menu: the note is a paragraph box; Enter is a new line, Ctrl+Enter adds', () => {
+    fresh('Notes');
+    const a = mk('activity', { title: 'Stretch' });
+    save();
+    setView('activities');
+    openCtxMenu(a.id, 10, 10);
+    $('#ctxMenu [data-ctx="note"]').click();
+    const box = $('.amount-pop [data-amount-note]');
+    assert(box.matches('textarea') && box.offsetHeight >= 110, `several lines high: ${box.offsetHeight}`);
+    box.value = 'First paragraph.\n\nSecond <one>.';
+    const key = init => {
+      const e = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init });
+      box.dispatchEvent(e);
+      return e;
+    };
+    assert(!key({}).defaultPrevented && !a.notes, 'Enter only starts a new line');
+    key({ ctrlKey: true });
+    eq(
+      a.notes.map(n => n.text),
+      ['First paragraph.\n\nSecond <one>.'],
+      'Ctrl+Enter adds it, lines kept',
+    );
+    openForm('state');
+    assert($('#f-valueNote').matches('textarea'), 'a measurement’s note in the form too');
+    modal.close();
   });
 
   await step('measurements: a value with a note shows in the table, as a ring and in the tooltip', () => {

@@ -118,7 +118,7 @@ suite(async () => {
     setView('goals');
     openForm('goal');
     assert($('#f-obstacle') && $('#f-ifThen') && !$('#f-achievable'), 'a new goal: obstacle and plan only');
-    eq($('#f-obstacle').placeholder, t('f.obstaclePh'), 'placeholders');
+    eq($('#f-obstacle').placeholder, example('obstacle'), 'an example');
     modal.close();
     const old = mk('goal', {
       ...SMART,

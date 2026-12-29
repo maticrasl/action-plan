@@ -116,18 +116,13 @@ export function noteClick(e: Event): boolean {
   return false;
 }
 
-// In an edit: Enter keeps it (Shift+Enter is a new line), Esc leaves the note as it was.
+// In an edit: Enter is a new line (a phone has no Shift+Enter), leaving the box keeps it, Esc leaves the note as it was.
 export function noteKey(e: KeyboardEvent): boolean {
   const box = (e.target as HTMLElement).closest<HTMLTextAreaElement>('.note-edit');
   if (!box || e.isComposing) return false;
   if (e.key === 'Escape') {
     e.preventDefault();
     write(read());
-    return true;
-  }
-  if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-    e.preventDefault();
-    commitEdit(box.closest('.note')!);
     return true;
   }
   return false;
